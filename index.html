@@ -87,7 +87,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent)}
 .start-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 48px;align-items:end;padding:44px 0 30px}.start-head h2{font-size:clamp(38px,5.4vw,66px);letter-spacing:-.02em;line-height:1}.start-head p{margin-top:12px;font-size:18px;color:var(--soft);max-width:36em}
 .go-on{display:flex;gap:14px;align-items:center;padding:12px 18px;margin-bottom:24px;border-radius:var(--r);background:var(--pick)}.go-on span{margin-right:auto}
 .cats{display:flex;flex-wrap:wrap;gap:0 24px;margin-bottom:22px;border-bottom:1px solid var(--line)}.cats button{min-height:46px;padding:0;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;background:none;color:var(--soft)}.cats [aria-pressed=true]{color:var(--ink);font-weight:600;border-color:var(--accent)}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:30px 26px}.card{padding:0;border:0;background:none;text-align:left;display:block;width:100%}.shot2{display:block;position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);background:#fff}.card:hover .shot2{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}.shot2 iframe{position:absolute;top:0;left:0;width:1200px;height:900px;border:0;transform-origin:0 0;pointer-events:none}.card strong{display:block;margin-top:11px;font:600 21px/1.2 var(--sans)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:30px 26px}.card{position:relative}.card button{display:block;width:100%;padding:0;border:0;background:none;text-align:left}.card button::after{content:"";position:absolute;inset:0}.shot2{display:block;position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);background:#fff}.card:hover .shot2{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}.shot2 iframe{position:absolute;top:0;left:0;width:1200px;height:900px;border:0;transform-origin:0 0;pointer-events:none}.card strong{display:block;margin-top:11px;font:600 21px/1.2 var(--sans)}
 #start.over::after{content:attr(data-drop);position:fixed;inset:14px;display:grid;place-items:center;border:3px dashed var(--accent);border-radius:8px;background:color-mix(in srgb,var(--bg) 88%,transparent);font:600 34px var(--sans)}
 
 @media(max-width:1180px){#siteName{visibility:hidden}.bar{padding:6px 10px}}
@@ -101,7 +101,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent)}
 .start-head h2{font-size:clamp(42px,7.4vw,96px);letter-spacing:-.062em;line-height:.95;text-wrap:balance;padding-bottom:.3em;border-bottom:1px solid var(--ink)}.start-top{border-color:transparent}.start-head p{margin-top:20px}
 </style>
 </head>
-<body>
+<body lang="en">
 
 <header class="bar">
   <h1 class="mark" data-own><svg class="s" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 0H26A6 6 0 0 1 32 6V8H0V6A6 6 0 0 1 6 0zM0 10H14V20H4A4 4 0 0 1 0 16zM16 12H28A4 4 0 0 1 32 16V22H16zM0 24H32V26A6 6 0 0 1 26 32H6A6 6 0 0 1 0 26z"/></svg>Sitiático</h1><span id="siteName" data-own></span>
@@ -194,17 +194,21 @@ function address(v){
   if (/^[\w-]+(\.[\w-]+)+([\/?#].*)?$/.test(v)) return "https://" + v;
   return "";
 }
-// **bold**, *italic* and [words](address)
-function inline(s){
-  return esc(s)
-    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (all, w, u) => { const a = address(u.replace(/&amp;/g, "&")); return a ? '<a href="' + esc(a) + '">' + w + "</a>" : w; })
-    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*\s][^*]*)\*/g, "<em>$1</em>").replace(/\n/g, "<br>");
+// A file that sits next to the page: cv.pdf, docs/menu.pdf
+const isFile = v => /^[\w./-]+\.(html?|pdf|zip|docx?|mp3)$/i.test(v) && !/^[\w-]+(\.[\w-]+)+\//.test(v);
+// **bold**, *italic* and [words](address). "anchors" are the sections of the page, for links like [Prices](#prices).
+// The opening tags wait in a list while the asterisks are read, because an address can have asterisks too
+function inline(s, anchors){
+  const tags = [], to = u => u[0] === "#" ? (Object.values(anchors || {}).includes(u.slice(1)) ? u : "") : isFile(u) ? u : address(u);
+  return esc(s).replace(/\u0001/g, "")
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (all, w, u) => { const a = to(u.replace(/&amp;/g, "&")); return a ? "\u0001" + (tags.push('<a href="' + esc(a) + '">') - 1) + "\u0001" + w + "</a>" : w; })
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*\s][^*]*)\*/g, "<em>$1</em>").replace(/\n/g, "<br>").replace(/\u0001(\d+)\u0001/g, (all, i) => tags[i]);
 }
 // Paragraphs are separated by an empty line. Lines that begin with "- " make a list
-function paragraphs(s){
+function paragraphs(s, anchors){
   return String(s || "").trim().split(/\n\s*\n/).map(p => {
     const L = p.split("\n");
-    return L.every(l => /^\s*[-•]\s+/.test(l)) ? "<ul>" + L.map(l => "<li>" + inline(l.replace(/^\s*[-•]\s+/, "")) + "</li>").join("") + "</ul>" : "<p>" + inline(p) + "</p>";
+    return L.every(l => /^\s*[-•]\s+/.test(l)) ? "<ul>" + L.map(l => "<li>" + inline(l.replace(/^\s*[-•]\s+/, ""), anchors) + "</li>").join("") + "</ul>" : "<p>" + inline(p, anchors) + "</p>";
   }).join("");
 }
 
@@ -284,7 +288,7 @@ SiteCreator.translate("es", {
   /* ----- pictures ----- */
   "Drop a picture here":"Soltá una imagen acá", "or click to choose a file":"o hacé clic para elegir un archivo", "Part of the picture you see":"Parte de la imagen que se ve", "Choose a file":"Elegir un archivo", "Or paste a link, or write what you’re looking for":"O pegá un link, o escribí qué buscás", "https://…  or  mountain lake":"https://…  o  lago montaña",
   "Search Pexels":"Buscar en Pexels", "Get it":"Traerla", "Open":"Abrir", "Search on":"Buscar en", "You can also copy a picture anywhere and press {paste} here.":"También podés copiar una imagen de cualquier lado y apretar {paste} acá.", "What it shows, for people who can’t see it":"Qué muestra, para quienes no la pueden ver", "Credit":"Crédito", "Photo: who made it":"Foto: quién la hizo", "Done":"Listo", "Remove":"Quitar",
-  "Saving the picture…":"Guardando la imagen…", "Saving {n} pictures…":"Guardando {n} imágenes…", "{n} pictures are on the page.":"Hay {n} imágenes nuevas en la página.", "nature":"naturaleza",
+  "Saving the picture…":"Guardando la imagen…", "Saving {n} pictures…":"Guardando {n} imágenes…", "Only one picture fits there, so the first one was used.":"Ahí entra una sola imagen, así que se usó la primera.", "{n} pictures are on the page.":"Hay {n} imágenes nuevas en la página.", "nature":"naturaleza",
   "One of the files isn’t a picture the browser can show.":"Uno de los archivos no es una imagen que el navegador pueda mostrar.", "That file isn’t a picture the browser can show.":"Ese archivo no es una imagen que el navegador pueda mostrar.", "This file isn’t a picture the browser can show. Use .jpg, .png or .webp.":"El navegador no puede mostrar este archivo. Usá .jpg, .png o .webp.", "That file isn’t a picture. Use .jpg, .png, .webp, .gif or .svg.":"Ese archivo no es una imagen. Usá .jpg, .png, .webp, .gif o .svg.",
   "The site now has the colour of your logo.":"El sitio tomó el color de tu logo.", "Keep the old one":"Dejar el de antes",
   "{site} is open in another tab.":"{site} se abrió en otra pestaña.",
@@ -310,11 +314,11 @@ SiteCreator.translate("es", {
 
   /* ----- the zip ----- */
   "The zip is in your downloads.":"El zip está en tus descargas.", "The finished website. Upload what is inside this folder.":"El sitio terminado. Subí lo que está adentro de esta carpeta.", "Your work. Keep the zip and open it here to go on editing.":"Tu trabajo. Guardá el zip y abrilo acá para seguir editando.",
-  "One example picture is still on the page.":"Todavía hay una imagen de ejemplo en la página.", "{n} example pictures are still on the page.":"Todavía hay {n} imágenes de ejemplo en la página.", "One button or link opens nothing yet.":"Hay un botón o link que todavía no abre nada.", "{n} buttons or links open nothing yet.":"Hay {n} botones o links que todavía no abren nada.",
+  "One example picture is still on the page.":"Todavía hay una imagen de ejemplo en la página.", "{n} example pictures are still on the page.":"Todavía hay {n} imágenes de ejemplo en la página.", "One video has no link that works, so it won’t be on the page.":"Hay un video sin un link que funcione, así que no va a estar en la página.", "{n} videos have no link that works, so they won’t be on the page.":"Hay {n} videos sin un link que funcione, así que no van a estar en la página.", "One button or link opens nothing yet.":"Hay un botón o link que todavía no abre nada.", "{n} buttons or links open nothing yet.":"Hay {n} botones o links que todavía no abren nada.",
   "Download the zip":"Descargar el zip", "Save as a template":"Guardar como plantilla", "Saving the pictures…":"Guardando las imágenes…", "Making the zip…":"Armando el zip…", "The zip couldn’t be made: {x}":"No se pudo armar el zip: {x}",
   "Makes a small file with this site inside. Put it in a folder called “templates”, next to the creator, and write its name in templates/list.js.":"Hace un archivo chico con este sitio adentro. Ponelo en una carpeta llamada “templates”, al lado de Sitiático, y escribí su nombre en templates/list.js.", "Category":"Categoría", "Download the template":"Descargar la plantilla", "Download list.js":"Descargar list.js",
   "Write here the name of every file in this folder that has a template":"Escribí acá el nombre de cada archivo de esta carpeta que tenga una plantilla",
-  "This file has no website in it.":"Este archivo no tiene ningún sitio.", "This zip can’t be read.":"No se puede leer este zip.", "There is no session.json in there. Choose a zip exported from this creator.":"Ahí no hay ningún session.json. Elegí un zip exportado desde Sitiático.", "session.json can’t be read.":"No se puede leer session.json.", "There is no website in that file.":"No hay ningún sitio en ese archivo.", "That file can’t be opened.":"No se puede abrir ese archivo.",
+  "This file has no website in it.":"Este archivo no tiene ningún sitio.", "One picture wasn’t in that file. Open the whole zip, as it was downloaded.":"Una imagen no estaba en ese archivo. Abrí el zip entero, tal como se descargó.", "{n} pictures weren’t in that file. Open the whole zip, as it was downloaded.":"{n} imágenes no estaban en ese archivo. Abrí el zip entero, tal como se descargó.", "This zip can’t be read.":"No se puede leer este zip.", "There is no session.json in there. Choose a zip exported from this creator.":"Ahí no hay ningún session.json. Elegí un zip exportado desde Sitiático.", "session.json can’t be read.":"No se puede leer session.json.", "There is no website in that file.":"No hay ningún sitio en ese archivo.", "That file can’t be opened.":"No se puede abrir ese archivo.",
   "READ ME.txt":"LEEME.txt",
   "TO PUBLISH\r\nUpload everything that is inside the folder “site” to your hosting (GitHub Pages, Neocities, your own server…). index.html is the page that opens first.\r\n\r\nTO GO ON EDITING\r\nKeep this zip. Open Sitiático and drop the zip on it.\r\n":"PARA PUBLICAR\r\nSubí todo lo que está adentro de la carpeta “site” a tu hosting (GitHub Pages, Neocities, tu propio servidor…). index.html es la página que se abre primero.\r\n\r\nPARA SEGUIR EDITANDO\r\nGuardá este zip. Abrí Sitiático y soltalo encima.\r\n",
 
@@ -578,7 +582,7 @@ SiteCreator.style({
   css:`:root{--over:0px}.b-hero.l-collage{padding-bottom:clamp(56px,8.500vw,112px)}.b-hero:not(.l-behind){--k:linear-gradient(var(--ink),var(--ink));background-image:var(--k),var(--k),var(--k),var(--k),var(--k),var(--k),var(--k),var(--k);background-repeat:no-repeat;background-size:38px 3px,3px 38px;background-position:left 14px top 14px,left 14px top 14px,right 14px top 14px,right 14px top 14px,left 14px bottom 14px,left 14px bottom 14px,right 14px bottom 14px,right 14px bottom 14px}
 .b-hero:not(.l-behind)>.w::after{content:"";display:block;grid-column:1/-1;height:6px;margin-top:clamp(32px,4vw,52px);background:linear-gradient(var(--ink),var(--ink)) left center/calc(100% - 76px) 1.5px no-repeat,radial-gradient(circle,var(--ink) 2.4px,transparent 3px) right center/14px 6px no-repeat,radial-gradient(circle,var(--ink) 2.4px,transparent 3px) right 14px center/14px 6px no-repeat,radial-gradient(circle,var(--ink) 2.4px,transparent 3px) right 28px center/14px 6px no-repeat}
 .big{text-transform:uppercase;line-height:.94;margin-left:-.04em}.kicker{font-weight:700;letter-spacing:.03em}.b-hero .lead{color:var(--ink);font-weight:600;letter-spacing:-.02em;line-height:1.4}.b-hero .pic{background:none}
-h2{line-height:1.02}h3{font-weight:700;letter-spacing:-.025em}.brand{letter-spacing:-.05em}.btn{font-weight:600;letter-spacing:-.01em}.s:not(.l-behind) .btn:hover,.hd .btn:hover{filter:none;background:var(--site);border-color:var(--site);color:var(--on-site)}.b-hero.t-open .btn:hover{background:var(--card);border-color:var(--ink);color:var(--ink)}
+h2{line-height:1.02}h3{font-weight:700;letter-spacing:-.025em}.brand{letter-spacing:-.05em}.btn{font-weight:600;letter-spacing:-.01em}.s:not(.l-behind) .btn:hover,.hd .btn:hover{filter:none;background:var(--site);border-color:var(--site);color:var(--on-site)}.b-hero.t-open:not(.l-panel) .btn:hover{background:var(--card);border-color:var(--ink);color:var(--ink)}
 .prose strong,.price{background:var(--site);color:var(--on-site);padding:.04em .28em}.price{font-weight:700;font-size:19px}.box{border:1.5px solid var(--ink)}.t-open .tile{background:var(--ink);color:var(--bg)}.quote{border:0;position:relative;padding:8px 0 8px 32px}.quote::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;border:solid var(--ink);border-width:3px 0 3px 3px}.said,.one .said{font-weight:700;letter-spacing:-.04em;line-height:1.14}
 ` + WIDE_HERO
 });
@@ -593,7 +597,7 @@ SiteCreator.style({
   css:`.hd{border-bottom:3px solid var(--ink)}.b-hero:not(.l-behind){padding-top:0;border-bottom:6px solid var(--ink)}
 .big,h2,.brand{text-transform:uppercase}.big{line-height:.86;margin-left:-.045em}h2{line-height:.96}
 .kicker{display:table;font:700 15px/1.3 var(--mono);letter-spacing:.02em}.b-hero:not(.l-behind) .kicker{margin:0 0 36px;padding:26px 18px 10px;background:var(--site);color:var(--on-site)}.b-hero:not(.l-behind) .words:not(:has(.kicker))::before{content:"";display:block;width:104px;height:42px;margin-bottom:36px;background:var(--site)}
-.b-hero .lead{color:var(--ink);font-weight:700;line-height:1.25;letter-spacing:-.02em;font-size:clamp(20px,2.1vw,27px)}.b-hero.l-side .lead,.b-hero.l-none .lead{border-top:6px solid var(--ink);padding-top:22px;max-width:none}.b-hero:not(.l-behind) .pic{border:6px solid var(--ink)}.b-hero.l-side .sh-round{border-radius:0}.b-hero.l-collage .words::before,.b-hero.l-collage .kicker{margin-inline:auto!important}
+.b-hero .lead{color:var(--ink);font-weight:700;line-height:1.25;letter-spacing:-.02em;font-size:clamp(20px,2.1vw,27px)}.b-hero.l-side .lead,.b-hero.l-none .lead{border-top:6px solid var(--ink);padding-top:22px;max-width:none}.b-hero:not(.l-behind) .pic{border:6px solid var(--ink)}.b-hero.l-side .sh-round{border-radius:0}.b-hero:is(.l-collage,.l-fade) .words::before,.b-hero:is(.l-collage,.l-fade) .kicker{margin-inline:auto!important}
 .btn{border-width:3px;border-color:var(--ink);text-transform:uppercase;font-weight:700;letter-spacing:.02em;font-size:16px}.btn:hover{filter:none;background:var(--ink);color:var(--bg)}.hd nav a:not(.btn){font:500 14px/1.4 var(--mono)}
 .box{border:3px solid var(--ink)}.box .pic{border-bottom:3px solid var(--ink)}.line,.line:last-of-type,.qa,.qa:last-of-type{border-color:var(--ink);border-width:3px 0 0}.line:last-of-type,.qa:last-of-type{border-bottom-width:3px}.price{font-family:var(--mono);letter-spacing:-.04em}.quote{border-top:6px solid var(--site)}.said{font-weight:600}.b-duo .pic,.b-picture .pic,.vid,.map{border:3px solid var(--ink)}.arrows button{border-width:3px}
 @media(min-width:761px){.b-hero.l-side .words::before{grid-column:1/-1;grid-row:1}}
@@ -644,12 +648,12 @@ SiteCreator.style({
   tune:(T, a, dark) => [T.plain, T.soft].forEach(t => { t.fill = t.ink; t.onfill = t.bg; }),
   css:({a}) => { const sky = mix("#ffffff", a, .27), q = c => c.replace("#", "%23"), P = (f, d) => "%3Cpath fill='" + q(f) + "' d='" + d + "'/%3E", C = (f, x, r) => "%3Ccircle cx='" + x + "' cy='50' r='" + r + "' fill='" + q(f) + "'/%3E", K = "#1a1a1f", Y = "#ffe58f", O = "#ff8a5c", R = "#ffd2bd", G = "#c6ecd4";
     const band = P(Y, "M0 0h100v100H0z") + P(K, "M0 100A100 100 0 0 1 100 0v100z") + P(R, "M100 0h100v100H100z") + C(O, 150, 50) + P("#ffffff", "M200 0h100v100H200z") + P(a, "M200 0a100 100 0 0 0 100 100V0z") + P(G, "M300 0h100v100H300z") + P(K, "M300 50a50 50 0 0 1 100 0zM300 100a50 50 0 0 1 100 0z") + P(O, "M400 0h100v100H400z") + P(Y, "M400 0l100 100H400z") + P(sky, "M500 0h100v100H500z") + C("#ffffff", 550, 50) + C(K, 550, 22) + P(a, "M600 0h100v100H600z") + P(sky, "M600 100A100 100 0 0 0 700 0v100z") + P(R, "M700 0h100v100H700z") + P(Y, "M700 0h50v100h-50z");
-    return `:root{--over:0px}.b-hero:not(.l-behind){margin:4px 16px 0;border-radius:32px;overflow:hidden;padding-block:clamp(44px,5.4vw,76px) calc(92px + clamp(40px,5vw,68px));background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='100' viewBox='0 0 800 100' shape-rendering='geometricPrecision'%3E${band}%3C/svg%3E") left bottom/auto 92px repeat-x,var(--bg)}
+    return `:root{--over:0px}.b-hero:not(.l-behind,.l-panel){margin:4px 16px 0;border-radius:32px;overflow:hidden;padding-block:clamp(44px,5.4vw,76px) calc(92px + clamp(40px,5vw,68px));background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='100' viewBox='0 0 800 100' shape-rendering='geometricPrecision'%3E${band}%3C/svg%3E") left bottom/auto 92px repeat-x,var(--bg)}
 .big{line-height:.93;margin-left:-.03em}.b-hero.l-side .big{font-size:clamp(40px,6.200vw,92px)}.kicker{font-size:17px}.b-hero .lead{font-weight:500;letter-spacing:-.01em}.l-behind{border-radius:32px;margin:4px 16px 0}.b-hero .pic{border-radius:26px}.b-hero .sh-round{border-radius:50%}.l-behind>.pic{border-radius:0}
 .btn:hover{filter:none;background:${Y};border-color:${Y};color:${K}}.b-hero .btn.two:hover{background:#fff;border-color:#fff}
 .t-plain .box,.t-soft .box{--ink:${K};--muted:#3f4450;--accent:${K};--tone:${sky};background:var(--tone);color:${K};border:0;border-radius:26px}.box:nth-child(4n+2){--tone:${Y}!important}.box:nth-child(4n+3){--tone:${R}!important}.box:nth-child(4n){--tone:${G}!important}
 .said,.one .said{font-weight:700;line-height:1.1}.quote{border:0;padding-top:0}.line,.qa{border-width:2px 0 0}.line:last-of-type,.qa:last-of-type{border-bottom-width:2px}.arrows button{border-width:1.5px}
-@media(max-width:600px){.b-hero:not(.l-behind){margin-inline:8px;border-radius:24px;background-size:auto 64px,auto;padding-bottom:104px}.l-behind{margin-inline:8px;border-radius:24px}}`; }
+@media(max-width:600px){.b-hero:not(.l-behind,.l-panel){margin-inline:8px;border-radius:24px;background-size:auto 64px,auto;padding-bottom:104px}.l-behind{margin-inline:8px;border-radius:24px}}`; }
 });
 
 SiteCreator.style({
@@ -800,7 +804,7 @@ SiteCreator.block({
 .mode{margin-right:-10px}.mode:hover,.burger:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
 [data-theme=light] .mode .sun,[data-theme=dark] .mode .moon{display:none}
 @media(max-width:820px){.burger{display:grid;order:3;margin-right:-10px}.mode{order:2;margin:0}.hd .w{flex-wrap:wrap;gap:0 4px}.hd nav{display:none;order:4;flex-basis:100%;flex-direction:column;align-items:stretch;gap:0;padding:4px 0 18px}.hd.open nav{display:flex}.hd nav a:not(.btn){padding:12px 0;font-size:18px;border-top:1px solid var(--line)}.hd nav .btn{margin-top:10px;text-align:center}}`,
-  js:`document.addEventListener("click",function(e){var b=e.target.closest(".burger"),h=document.querySelector(".hd"),o;if(b){o=h.classList.toggle("open");b.setAttribute("aria-expanded",o)}else if(h&&e.target.closest(".hd nav a")){h.classList.remove("open")}});`
+  js:`document.addEventListener("click",function(e){var b=e.target.closest(".burger"),h=document.querySelector(".hd"),o;if(b){o=h.classList.toggle("open");b.setAttribute("aria-expanded",o)}else if(h&&e.target.closest(".hd nav a")){h.classList.remove("open");b=h.querySelector(".burger");if(b)b.setAttribute("aria-expanded",false)}});`
 });
 
 SiteCreator.block({
@@ -1034,10 +1038,13 @@ function logos(h){
 function videoOf(link){
   let m; link = String(link || "").trim();
   if ((m = link.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#\s]*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/i))) {
-    const t = (link.match(/[?&#](?:t|start)=(\d+)/) || [])[1];
+    const at = link.match(/[?&#](?:t|start)=(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?/) || [], t = (at[1] || 0) * 3600 + (at[2] || 0) * 60 + +(at[3] || 0);      // 90, 90s or 1m30s
     return {id:m[1], page:"https://www.youtube.com/watch?v=" + m[1] + (t ? "&t=" + t + "s" : ""), embed:"https://www.youtube-nocookie.com/embed/" + m[1] + "?autoplay=1&rel=0" + (t ? "&start=" + t : "")};
   }
-  if ((m = link.match(/vimeo\.com\/(?:video\/)?(\d+)/i))) return {page:"https://vimeo.com/" + m[1], embed:"https://player.vimeo.com/video/" + m[1] + "?autoplay=1"};
+  if ((m = link.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([\da-f]{6,})\b)?/i))) {
+    const key = m[2] || (link.match(/[?&]h=([\da-f]{6,})\b/i) || [])[1];           // a video that isn't listed only opens with its key
+    return {page:"https://vimeo.com/" + m[1] + (key ? "/" + key : ""), embed:"https://player.vimeo.com/video/" + m[1] + "?" + (key ? "h=" + key + "&" : "") + "autoplay=1"};
+  }
   return null;
 }
 </script>
@@ -2093,7 +2100,8 @@ figure,h1,h2,h3,p,ul{margin:0}figcaption{margin-top:10px;font-size:15px;color:va
 @media(max-width:940px){.n3,.n4{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.n2,.n3,.n4{grid-template-columns:minmax(0,1fr)}.tight.n2,.tight.n3,.tight.n4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sh-pano{aspect-ratio:4/3}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}`;
 
-const BASE_JS = `document.addEventListener("click",function(e){var b=e.target.closest(".mode"),r=document.documentElement;if(!b)return;var m=r.dataset.theme==="dark"?"light":"dark";r.dataset.theme=m;b.setAttribute("aria-label",b.dataset[m==="dark"?"light":"dark"]);try{localStorage.setItem("theme",m)}catch(x){}});`;
+const BASE_JS = `document.addEventListener("click",function(e){var b=e.target.closest(".mode"),r=document.documentElement;if(!b)return;var m=r.dataset.theme==="dark"?"light":"dark";r.dataset.theme=m;b.setAttribute("aria-label",b.dataset[m==="dark"?"light":"dark"]);try{localStorage.setItem("theme",m)}catch(x){}});
+[].forEach.call(document.querySelectorAll(".mode"),function(b){b.setAttribute("aria-label",b.dataset[document.documentElement.dataset.theme==="dark"?"light":"dark"])});`;
 
 /* ---------- Everything appears as the visitor scrolls ----------
    The effect of jeronimov.org: the same distance, time and curve. The script finds what has to appear by itself, so new
@@ -2132,7 +2140,7 @@ document.querySelectorAll(".s,.ft").forEach(find);
 all.forEach(function(c){var s=c.closest(".s"),k="";if(c.matches(".pic"))k=c.matches(".sh-round")?"grow":s&&s.matches(".b-duo.l-left")?"from-left":s&&s.matches(".b-duo.l-right,.b-hero.l-side,.b-hero.l-half")?"from-right":"";c.classList.add("wait");if(k)c.classList.add(k)});
 root.classList.remove("soon");
 function watch(margin){return new IntersectionObserver(function(list,io){var n=0,now=[];list.forEach(function(x){if(!x.isIntersecting)return;now.push(x.target);if(x.target.matches(".slide"))[].forEach.call(x.target.parentNode.children,function(o){if(o.matches(".wait")&&now.indexOf(o)<0)now.push(o)})});now.filter(function(c,i){return now.indexOf(c)===i&&c.matches(".wait")}).forEach(function(c){var d=Math.min(n++,8)*90;io.unobserve(c);c.style.setProperty("--d",d+"ms");c.classList.add("show");c.classList.remove("wait");setTimeout(function(){c.classList.remove("show","from-left","from-right","grow");c.style.removeProperty("--d");if(!c.getAttribute("style"))c.removeAttribute("style")},d+950)})},{rootMargin:margin})}
-var main=watch("0px 0px -7% 0px"),end=watch("0px");all.forEach(function(c){(c.closest(".ft")?end:main).observe(c)})}`;
+var main=watch("0px 0px -7% 0px"),end=watch("0px"),ss=document.querySelectorAll(".s"),last=ss[ss.length-1];all.forEach(function(c){(c.closest(".ft")||last&&last.contains(c)?end:main).observe(c)})}`;
 
 const secsOf = site => site.pages[0].sections;
 const blockOf = sec => SiteCreator.blocks[sec.type];
@@ -2143,7 +2151,7 @@ function context(site, o){
   const shown = secsOf(site).filter(s => !s.hidden), anchors = {}, used = {top:1};
   shown.forEach(s => { let a = slug(s.nav) || s.type, n = 2; const first = a; while (used[a]) a = first + "-" + n++; used[a] = 1; anchors[s.id] = a; });
   const credits = [];
-  shown.forEach(s => eachPic(s.data, v => { const r = v.p && Pics.get(v.p), c = r && plain(r.credit); if (c && !credits.includes(c)) credits.push(c); }));
+  shown.forEach(s => shownPics(s, site, v => { const r = v.p && Pics.get(v.p), c = r && plain(r.credit); if (c && !credits.includes(c)) credits.push(c); }));
   const menu = secsOf(site).find(s => s.type === "header"), st = SiteCreator.styles[site.style] || SiteCreator.styles.editorial, night = dark => !!menu && lum(tones(st, isHex(site.accent) ? site.accent : "#1d4f91", dark)[toneOf(menu)].bg) < .25;
   return {name:site.name, menuDark:{light:night(false), dark:night(true)}, lang:SAY[site.lang] ? site.lang : "en", mode:site.mode, accent:site.accent, dots:site.tint === "dots", open:!!(SiteCreator.styles[site.style] || {}).open, anchors, credits, nav:shown.filter(s => plain(s.nav) && !(blockOf(s) || {}).pin).map(s => ({id:s.id, label:plain(s.nav)})), edit:!!o.edit, src:o.src};
 }
@@ -2152,6 +2160,12 @@ function eachPic(d, fn){
   if (!d || typeof d !== "object") return;
   if (typeof d.p === "string" || typeof d.art === "string") { fn(d); return; }
   Object.values(d).forEach(x => eachPic(x, fn));
+}
+
+// Only the pictures that the page shows: a layout can leave some of them out ("when"), and they stay in the data in case it comes back
+function shownPics(sec, site, fn){
+  const go = (fields, d) => fields.forEach(f => { const v = d && d[f.k]; if (!v || f.when && !f.when(d, site)) return; if (f.kind === "pic") eachPic(v, fn); else if (f.kind === "items" && Array.isArray(v)) v.forEach(x => go(f.fields, x)); });
+  if (blockOf(sec)) go(blockOf(sec).fields, sec.data);
 }
 
 function helper(data, base, C, block, fields){
@@ -2163,16 +2177,16 @@ function helper(data, base, C, block, fields){
     pick(k){ const o = field(k).options || [["wide"]], v = d(k); return o.some(x => x[0] === v) ? v : o[0][0]; },
     count:k => (d(k) || []).length,
     columns(k){ const n = h.count(k); return n <= 4 ? Math.max(1, n) : n === 7 || n === 8 ? 4 : 3; },
-    text(k, tag, cls){ const v = d(k); return v ? "<" + tag + (cls ? ' class="' + cls + '"' : "") + mark(P(k)) + ">" + inline(v) + "</" + tag + ">" : ""; },
+    text(k, tag, cls){ const v = d(k); return v ? "<" + tag + (cls ? ' class="' + cls + '"' : "") + mark(P(k)) + ">" + inline(v, C.anchors) + "</" + tag + ">" : ""; },
     // A title whose second part has a softer tone: "title" and "title2"
     twoTone(tag, cls){ const a = h.text("title", "span"), b = h.text("title2", "span", "tone2"); return b ? "<" + tag + (cls ? ' class="' + cls + '"' : "") + ">" + a + " " + b + "</" + tag + ">" : h.text("title", tag, cls); },
-    area(k, cls){ const v = d(k); return v ? '<div class="' + cls + '"' + mark(P(k), true) + ">" + paragraphs(v) + "</div>" : ""; },
+    area(k, cls){ const v = d(k); return v ? '<div class="' + cls + '"' + mark(P(k), true) + ">" + paragraphs(v, C.anchors) + "</div>" : ""; },
     name:cls => C.name ? '<span class="' + cls + '"' + (C.edit ? ' data-e="@name"' : "") + ">" + inline(C.name) + "</span>" : "",
     top(){ const t = h.text("title", "h2") + h.area("text", "prose"); return t ? '<div class="top">' + t + "</div>" : ""; },
     href(v){
       v = String(v || "").trim();
       if (v[0] === "#") return C.anchors[v.slice(1)] ? "#" + C.anchors[v.slice(1)] : "";
-      if (/^[\w./-]+\.(html?|pdf|zip|docx?|mp3)$/i.test(v) && !/^[\w-]+(\.[\w-]+)+\//.test(v)) return esc(v);
+      if (isFile(v)) return esc(v);
       return esc(address(v));
     },
     link(k, to, cls){
@@ -2308,7 +2322,7 @@ async function forWeb(blob){                                                 // 
   return b.size < was || k < 1 || /jpe?g/.test(blob.type) ? {blob:b, w, h, was} : {blob, ...s};
 }
 async function smallOnes(site){                                              // the small copy of every photo that needs one
-  const L = new Set(); secsOf(site).filter(s => !s.hidden).forEach(s => eachPic(s.data, v => v.p && Pics.has(v.p) && L.add(Pics.get(v.p))));
+  const L = new Set(); secsOf(site).filter(s => !s.hidden).forEach(s => shownPics(s, site, v => v.p && Pics.has(v.p) && L.add(Pics.get(v.p))));
   for (const r of L) { if (r.small || r.w < PHOTO.small * 1.25 || /gif|svg/.test(r.blob.type)) continue; const w = PHOTO.small, h = Math.round(r.h * w / r.w), im = await draw(r.blob), b = await pack(im, w, h, !/jpe?g/.test(r.blob.type) && seeThrough(im, r.w, r.h), PHOTO.smallBytes); if (b.size < r.blob.size * .8) r.small = {blob:b, w, h}; }
 }
 async function getImage(url){
@@ -2411,8 +2425,9 @@ async function makeZip(files){                                               // 
   end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, len, true); end.setUint32(16, at, true);
   return new Blob([...parts, ...index, new Uint8Array(end.buffer)], {type:"application/zip"});
 }
-async function unzip(blob){                                                  // [{path, blob}]
-  const bad = () => new Error(tr("This zip can’t be read.")), b = new Uint8Array(await blob.arrayBuffer()), v = new DataView(b.buffer), out = [];
+const unzip = blob => readZip(blob).catch(() => { throw new Error(tr("This zip can’t be read.")); });      // a damaged zip fails in many ways, and all of them mean the same
+async function readZip(blob){                                                // [{path, blob}]
+  const bad = () => new Error("bad zip"), b = new Uint8Array(await blob.arrayBuffer()), v = new DataView(b.buffer), out = [];
   let e = b.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
   if (e < 0) throw bad();
   let p = v.getUint32(e + 16, true);
@@ -2421,7 +2436,7 @@ async function unzip(blob){                                                  // 
     const how = v.getUint16(p + 10, true), sz = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), at = v.getUint32(p + 42, true), path = new TextDecoder().decode(b.subarray(p + 46, p + 46 + nl)).replace(/\\/g, "/");
     p += 46 + nl + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
     if (path.endsWith("/") || /(^|\/)__MACOSX\//.test(path)) continue;
-    const from = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true), raw = b.subarray(from, from + sz), type = PIC_TYPE[ext(path)] || "";
+    const from = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true), raw = b.subarray(from, from + sz), type = PIC_TYPE[ext(path)] || ""; if (from + sz > b.length) throw bad();
     if (how === 0) out.push({path, blob:new Blob([raw], {type})});
     else if (how === 8) out.push({path, blob:new Blob([await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer()], {type})});
     else throw bad();
@@ -2433,7 +2448,7 @@ async function unzip(blob){                                                  // 
 function filesOf(site){
   const names = new Map(), files = [], pictures = {}; let n = 0;
   const key = v => v.art ? "art:" + v.art : v.p;
-  secsOf(site).filter(s => !s.hidden && blockOf(s)).forEach(s => eachPic(s.data, v => {
+  secsOf(site).filter(s => !s.hidden && blockOf(s)).forEach(s => shownPics(s, site, v => {
     if (names.has(key(v)) || !v.art && !Pics.has(v.p)) return;
     const blob = v.art ? new Blob([artSvg(v.art, site.accent)], {type:"image/svg+xml"}) : Pics.get(v.p).blob, name = "images/image" + (++n) + "." + (EXT[blob.type] || "jpg");
     names.set(key(v), name); files.push({path:"site/" + name, blob}); if (v.p) pictures[v.p] = "site/" + name;
@@ -2451,7 +2466,9 @@ async function readPackage(all){
   let j; try { j = JSON.parse(await f.blob.text()); } catch(e){ throw new Error(tr("session.json can’t be read.")); }
   if (!j || !j.site) throw new Error(tr("There is no website in that file."));
   const root = f.path.replace(/[^\/]*$/, ""), at = new Map(all.map(x => [x.path, x.blob]));
-  return {site:await bringPictures(checked(j.site), j.pictures || {}, x => at.get(root + x.file)), lost:0};
+  const s = checked(j.site), about = j.pictures || {}, blobOf = x => at.get(root + x.file); let lost = 0;
+  secsOf(s).forEach(x => eachPic(x.data, v => { if (v.p && v.p !== "gone" && !(about[v.p] && blobOf(about[v.p]))) lost++; }));
+  return {site:await bringPictures(s, about, blobOf), lost};
 }
 // Gives new numbers to the pictures of a file, so they never mix with the ones already here
 async function bringPictures(site, about, blobOf){
@@ -2466,7 +2483,7 @@ async function bringPhotos(site){
   const L = []; secsOf(site).forEach(s => eachPic(s.data, v => { if (v.photo) L.push(v); }));
   await Promise.all(L.map(async v => {
     const name = v.photo, x = SiteCreator.photos[name]; delete v.photo; if (!x || !online()) return;
-    try { const r = await fetch(photoFile(name), {signal:AbortSignal.timeout(20000)}), blob = r.ok && await r.blob(); if (!blob || !/^image\//.test(blob.type)) return;
+    try { const r = await fetch(photoFile(name), {signal:AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined}), blob = r.ok && await r.blob(); if (!blob || !/^image\//.test(blob.type)) return;
       v.p = keepPic({blob, w:x.w, h:x.h, credit:photo(site) + x.by + (x.by === "Pexels" ? "" : ", Pexels"), page:"https://www.pexels.com/photo/" + x.id + "/"}); v.alt = tr(x.alt); v.example = true; delete v.art; } catch(e){}
   }));
   return site;
@@ -2586,10 +2603,17 @@ async function photoSheets(photos){
 /* ---------- Reading the answer ---------- */
 function readPlan(text){
   text = String(text || ""); const a = text.indexOf("{"), b = text.lastIndexOf("}"); if (a < 0 || b < a) throw new Error(tr("There is no plan in that text. Copy the whole block that the AI wrote, from { to }."));
-  const raw = text.slice(a, b + 1).replace(/^\uFEFF/, "").replace(/\u00a0/g, " ");
-  // The usual slips: curly quotes as marks, line breaks inside a text, comments, a comma too many
+    // The usual slips: curly quotes as marks, line breaks inside a text, comments, a comma too many
   const mended = s => { let out = "", on = false; for (let i = 0; i < s.length; i++) { const c = s[i]; if (on) { if (c === "\\") { out += c + (s[++i] || ""); continue; } if (c === '"') on = false; else if (c === "\n") { out += "\\n"; continue; } else if (c === "\r" || c === "\t") { out += c === "\t" ? " " : ""; continue; } out += c; } else if (c === '"') { on = true; out += c; } else if (c === "/" && s[i + 1] === "/") { while (i < s.length && s[i] !== "\n") i++; } else if (c === "," && /^\s*[}\]]/.test(s.slice(i + 1).replace(/^\s*\/\/[^\n]*/, ""))) continue; else out += c; } return out; };
-  let j; for (const f of [x => x, mended, x => mended(x.replace(/[“”„]/g, '"'))]) try { j = JSON.parse(f(raw)); break; } catch(e){}
+  const parse = x => { x = x.replace(/\u00a0/g, " "); for (const f of [x => x, mended, x => mended(x.replace(/[“”„]/g, '"'))]) try { return JSON.parse(f(x)); } catch(e){} };
+  const isPlan = x => !!x && [x, x.site, (x.pages || [])[0], ((x.site || {}).pages || [])[0]].some(y => y && Array.isArray(y.sections));
+  // The words around the plan can have { and } too: first all of it, then the blocks between ```, and then from each { to the } that closes it
+  function* pieces(){
+    yield text.slice(a, b + 1);
+    for (const m of text.matchAll(/```[^\n{]*\n?\s*(\{[\s\S]*?\})\s*```/g)) yield m[1];
+    for (let i = a; i >= 0; i = text.indexOf("{", i + 1)) { let n = 0, on = false; for (let k = i; k <= b; k++) { const c = text[k]; if (on) { if (c === "\\") k++; else if (c === '"') on = false; } else if (c === '"') on = true; else if (c === "{") n++; else if (c === "}" && !--n) { const x = text.slice(i, k + 1); if (x.includes("sections")) yield x; break; } } }
+  }
+  let j; for (const x of pieces()) { const y = parse(x); if (isPlan(y)) { j = y; break; } j = j || y; }
   if (!j) throw new Error(tr("The plan is cut short or has a mistake. Ask the AI to write the whole plan again, in one block, and copy all of it."));
   if (j.site && !j.sections) j = j.site; if (j.pages && !j.sections) j.sections = (j.pages[0] || {}).sections;
   if (!Array.isArray(j.sections) || !j.sections.length) throw new Error(tr("There is no plan in that text. Copy the whole block that the AI wrote, from { to }."));
@@ -2597,9 +2621,11 @@ function readPlan(text){
 }
 const bare = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\.(jpe?g|png|webp|heic|heif|avif|gif|svg)$/, "").replace(/[^a-z0-9]+/g, "");
 function findPhoto(photos, said){                                            // "3 IMG_2041.jpg", "IMG_2041.jpg" or 3
-  const s = String(said).trim(), m = s.match(/^#?\s*(\d+)(?:\s*[·.:)\-–—]\s*|\s+|$)(.*)$/), rest = m ? m[2] : "", tries = [s, rest].filter(Boolean);
-  for (const t of tries) { const p = photos.find(x => x.name.toLowerCase() === t.toLowerCase()) || photos.find(x => bare(x.name) && bare(x.name) === bare(t)); if (p) return p; }
-  return m && photos[+m[1] - 1] || null;
+  const s = String(said).trim(), m = s.match(/^#?\s*(\d+)(?:\s*[·.:)\-–—]\s*|\s+|$)(.*)$/), rest = m ? m[2] : "", tries = [s, rest].filter(Boolean), nth = m && photos[+m[1] - 1] || null;
+  const same = (x, t) => x.name.toLowerCase() === t.toLowerCase(), alike = (x, t) => !!bare(x.name) && bare(x.name) === bare(t);
+  if (nth && rest && (same(nth, rest) || alike(nth, rest))) return nth;       // the number decides: phones give many photos the same name
+  for (const t of tries) { const p = photos.find(x => same(x, t)) || photos.find(x => alike(x, t)); if (p) return p; }
+  return nth;
 }
 async function fromPlan(plan, photos){
   const notes = [], lost = [], used = new Set(), ids = new Map(), lang = LANGS.some(l => l[0] === plan.lang) ? plan.lang : uiLang, words = v => v == null ? "" : typeof v === "object" ? "" : String(v); let colour = "";
@@ -2629,7 +2655,7 @@ async function fromPlan(plan, photos){
   if (!list.some(x => !(SiteCreator.blocks[x.type].pin))) throw new Error(tr("There is no plan in that text. Copy the whole block that the AI wrote, from { to }."));
   Object.values(SiteCreator.blocks).filter(b => b.pin && !list.some(x => x.type === b.id)).forEach(b => list.push({id:"", type:b.id, tone:"plain", nav:"", hidden:false, data:{}}));
   const rest = photos.filter(p => !used.has(p));
-  if (rest.length) { const items = []; for (const p of rest) items.push({pic:await picture(p.name)}); list.push({id:"", type:"gallery", tone:"plain", nav:"", hidden:true, data:{title:lang === "es" ? "Más fotos" : lang === "pt" ? "Mais fotos" : "More photos", items}}); }
+  if (rest.length) { const items = []; for (const p of rest) items.push({pic:await picture(photos.indexOf(p) + 1 + " " + p.name)}); list.push({id:"", type:"gallery", tone:"plain", nav:"", hidden:true, data:{title:lang === "es" ? "Más fotos" : lang === "pt" ? "Mais fotos" : "More photos", items}}); }
   const pin = s => ({top:0, bottom:2})[SiteCreator.blocks[s.type].pin] ?? 1; list.sort((a, b) => pin(a) - pin(b));
   const style = SiteCreator.styles[plan.style] || SiteCreator.styles.editorial, accent = isHex(plan.accent) ? plan.accent : colour;
   if (lost.length) notes.push(tr("These photos weren’t found, so their places are empty: {x}.", {x:lost.join(", ")}));
@@ -2728,7 +2754,7 @@ function fieldHtml(id, f, base, d){
   if (f.kind === "area") return wrap("<textarea" + at + ' rows="' + (f.rows || 3) + '">' + esc(v) + "</textarea>", '<span class="marks"><button type="button" data-mark="**" aria-label="Bold text" title="Bold text"><b>B</b></button><button type="button" data-mark="*" aria-label="Italic text" title="Italic text"><i>I</i></button><button type="button" data-mark="link" aria-label="Link" title="Link">' + icon('<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>') + "</button></span>");
   if (f.kind === "check") return '<label class="check"><input type="checkbox"' + at + (v ? " checked" : "") + ">" + esc(f.label) + "</label>";
   if (f.kind === "choice") { const now = f.options.some(o => o[0] === v) ? v : f.options[0][0]; return wrap("<select" + at + ">" + f.options.map(o => '<option value="' + o[0] + '"' + (o[0] === now ? " selected" : "") + ">" + esc(o[1]) + "</option>").join("") + "</select>"); }
-  if (f.kind === "pic") return (f.extra ? "<div>" : '<div class="f"><div class="l"><span>' + esc(f.label) + "</span></div>") + '<button type="button" class="picf' + (f.logo ? " logo" : "") + (f.extra ? " less night" : "") + '" data-pick="' + p + '"><i' + bgOf(v) + ">" + (v ? "" : icon(I.plus)) + "</i><span>" + (f.extra ? esc(f.label) : v ? v.art ? "Example picture. Change it" : "Change it" : f.logo ? "Add your logo" : "Add a picture") + (f.extra ? "" : '<br><span class="soft small">Or drop one here</span>') + "</span></button></div>";
+  if (f.kind === "pic") { const has = v && picSource(site)(v); return (f.extra ? "<div>" : '<div class="f"><div class="l"><span>' + esc(f.label) + "</span></div>") + '<button type="button" class="picf' + (f.logo ? " logo" : "") + (f.extra ? " less night" : "") + '" data-pick="' + p + '"><i' + bgOf(v) + ">" + (has ? "" : icon(I.plus)) + "</i><span>" + (f.extra ? esc(f.label) : has ? v.art ? "Example picture. Change it" : "Change it" : f.logo ? "Add your logo" : "Add a picture") + (f.extra ? "" : '<br><span class="soft small">Or drop one here</span>') + "</span></button></div>"; }
   if (f.kind === "link") {
     const list = midSecs().filter(s => !s.hidden && s.id !== id), sec = String(v || "")[0] === "#" ? v.slice(1) : "", other = !sec && (v || linkOpen === id + p);
     return wrap("<select" + at + ' data-link=""><option value="">Nothing yet</option>' + list.map(s => '<option value="#' + s.id + '"' + (sec === s.id ? " selected" : "") + (plain(s.nav) || plain(s.data.title) ? " data-own" : "") + ">" + esc(plain(s.nav) || plain(s.data.title) || nameOf(s)) + "</option>").join("") + '<option value="?"' + (other ? " selected" : "") + ">A web address, email or phone</option></select>" +
@@ -2809,10 +2835,12 @@ function mark(x, m){                                                         // 
   x.dispatchEvent(new Event("input", {bubbles:true}));
 }
 document.querySelector(".tabs").addEventListener("click", e => { const t = e.target.dataset.tab; if (t) { tab = t; adding = false; refresh({keepPage:true}); } });
-let posterOf = "";
+const posters = {};                                                          // the last picture that came for each section
 async function posterFor(id, link){                                          // the picture of a YouTube video comes by itself
-  const v = videoOf(link); if (!v || !v.id || v.id === posterOf) return; const now = read(id, "pic"); if (now && !now.art && !now.auto) return; posterOf = v.id;
-  const r = await track(videoPicture(v.id)); if (r && secById(id) && (videoOf(read(id, "link")) || {}).id === v.id) write(id, "pic", {p:keepPic(r), auto:true, alt:""}, null, {keepPanel:panel.contains(document.activeElement)});
+  const v = videoOf(link); if (!v || !v.id) return; const now = read(id, "pic"); if (now && !now.art && !now.auto) return;
+  const had = posters[id]; if (had && had.video === v.id && (!had.p || now && now.p === had.p)) return; const mine = posters[id] = {video:v.id};      // on its way, or already there
+  const r = await track(videoPicture(v.id)); if (r && secById(id) && (videoOf(read(id, "link")) || {}).id === v.id) write(id, "pic", {p:mine.p = keepPic(r), auto:true, alt:""}, null, {keepPanel:panel.contains(document.activeElement)});
+  else if (posters[id] === mine) delete posters[id];
 }
 const track = p => { pending.add(p); return p.finally(() => pending.delete(p)); };
 
@@ -2940,7 +2968,7 @@ function startEdit(el){
 }
 function endEdit(quiet){
   if (!editing) return; const {el, id, path, many, value} = editing; editing = null; el.removeAttribute("contenteditable"); el.style.whiteSpace = ""; if (!el.getAttribute("style")) el.removeAttribute("style"); lastTag = null;
-  el.innerHTML = many ? paragraphs(value) : inline(value);
+  const {anchors} = context(site, {}); el.innerHTML = many ? paragraphs(value, anchors) : inline(value, anchors);
   if (!value.trim() && !quiet) setTimeout(() => { delete last[id]; syncPage(); }, 180); place();
 }
 
@@ -2996,21 +3024,21 @@ document.addEventListener("drop", e => {
 /* ================= PICTURES ================= */
 async function usePictures(id, path, list){                                 // the first goes in its place; the rest go on filling the gallery or carousel
   const it = path.match(/^(\w+)\.(\d+)\.(\w+)$/), f = it && itemsField(secById(id), it[1]); say(list.length > 1 ? tr("Saving {n} pictures…", {n:list.length}) : "Saving the picture…");
-  let n = 0, bad = "";
+  let n = 0, bad = "", left = 0; const many = !!(f && f.pics);
   for (const from of list) {
-    let r; try { r = await track(takePicture(from)); } catch(e){ bad = from.link ? whyNot(from.link) : "One of the files isn’t a picture the browser can show."; continue; }
+    if (n && !many) { left++; continue; } let r; try { r = await track(takePicture(from)); } catch(e){ bad = from.link ? whyNot(from.link) : "One of the files isn’t a picture the browser can show."; continue; }
     if (!secById(id)) return; const p = keepPic(r);
-    if (!n) await placePic(id, path, p);
-    else if (f && f.pics) { const a = getAt(secById(id).data, it[1]), k = a.findIndex((x, i) => i > +it[2] && (!x[f.pics] || x[f.pics].art || x[f.pics].example)); if (k >= 0) write(id, it[1] + "." + k + "." + f.pics, {p, alt:""}); else addItem(id, it[1], {[f.pics]:{p, alt:""}}); }
+    if (!n) { if (path === "logo") say(""); await placePic(id, path, p); }
+    else { const a = getAt(secById(id).data, it[1]), k = a.findIndex((x, i) => i > +it[2] && (!x[f.pics] || x[f.pics].art || x[f.pics].example)); if (k >= 0) write(id, it[1] + "." + k + "." + f.pics, {p, alt:""}); else addItem(id, it[1], {[f.pics]:{p, alt:""}}); }
     n++;
   }
-  say(bad || (n > 1 ? tr("{n} pictures are on the page.", {n}) : "")); 
+  const t = bad || (left ? "Only one picture fits there, so the first one was used." : n > 1 ? tr("{n} pictures are on the page.", {n}) : ""); if (t || path !== "logo") say(t);      // a logo has its own message
 }
 async function placePic(id, path, p){                                       // a logo also gives its colour to the site
   if (path === "logo" && secById(id).type === "header") {
     let l = {}; try { l = await readLogo(Pics.get(p).blob); } catch(e){} Pics.get(p).tone = l.tone || "";
-    const was = site.accent; change(() => { secById(id).data.logo = {p, alt:""}; if (l.colour) { site.accent = l.colour; site.own = true; } });
-    if (l.colour && l.colour !== was) say("The site now has the colour of your logo.", "Keep the old one", () => change(() => site.accent = was)); return;
+    const was = site.accent, own = site.own; change(() => { secById(id).data.logo = {p, alt:""}; if (l.colour) { site.accent = l.colour; site.own = true; } });
+    if (l.colour && l.colour !== was) say("The site now has the colour of your logo.", "Keep the old one", () => change(() => { site.accent = was; site.own = own; })); return;
   }
   const old = read(id, path); write(id, path, {p, alt:"", ...(old && old.zoom === false ? {zoom:false} : {})});
 }
@@ -3075,10 +3103,10 @@ $("file").onchange = () => { if ($("file").files.length && picked) picked($("fil
 /* ================= THE ZIP ================= */
 const ED = $("export"), zipName = () => (slug(site.name) || "my-website") + ".zip";
 function drawExport(done){
-  let art = 0, dead = 0; const go = helper({}, "", context(site, {src:() => null}), null, []).href, shown = secs().filter(s => !s.hidden && blockOf(s)); shown.forEach(s => { eachPic(s.data, v => { if (v.art || v.example) art++; }); [["btn", "btnLink"], ["btn2", "btn2Link"]].forEach(([a, b]) => { if (s.data[a] && !go(s.data[b])) dead++; }); (s.data.items || []).forEach(x => { if (s.type === "footer" ? x.title && !go(x.link) : x.link && !go(x.link)) dead++; }); });
+  let art = 0, dead = 0, still = 0; const go = helper({}, "", context(site, {src:() => null}), null, []).href, shown = secs().filter(s => !s.hidden && blockOf(s)); shown.forEach(s => { shownPics(s, site, v => { if (v.art || v.example) art++; }); if (s.type === "video" && !videoOf(s.data.link)) still++; [["btn", "btnLink"], ["btn2", "btn2Link"]].forEach(([a, b]) => { if (s.data[a] && !go(s.data[b])) dead++; }); (s.data.items || []).forEach(x => { if (s.type === "footer" ? x.title && !go(x.link) : x.link && !go(x.link)) dead++; }); });
   ED.innerHTML = '<h2 id="expT" data-own>' + esc(zipName()) + '</h2><button class="ico x" data-x="close" aria-label="Close">' + icon(I.x) + "</button>" + (done ? '<p class="note" style="margin-top:14px" role="status">The zip is in your downloads.</p>' : "") +
     '<ul class="pack"><li><b>site</b><span class="soft">The finished website. Upload what is inside this folder.</span></li><li><b>session.json</b><span class="soft">Your work. Keep the zip and open it here to go on editing.</span></li></ul>' +
-    (art || dead ? '<p class="small" style="padding-top:11px;border-top:1px solid var(--line);color:var(--warn)">' + [art ? tr(art === 1 ? "One example picture is still on the page." : "{n} example pictures are still on the page.", {n:art}) : "", dead ? tr(dead === 1 ? "One button or link opens nothing yet." : "{n} buttons or links open nothing yet.", {n:dead}) : ""].filter(Boolean).join(" ") + "</p>" : "") +
+    (art || dead || still ? '<p class="small" style="padding-top:11px;border-top:1px solid var(--line);color:var(--warn)">' + [art ? tr(art === 1 ? "One example picture is still on the page." : "{n} example pictures are still on the page.", {n:art}) : "", dead ? tr(dead === 1 ? "One button or link opens nothing yet." : "{n} buttons or links open nothing yet.", {n:dead}) : "", still ? tr(still === 1 ? "One video has no link that works, so it won’t be on the page." : "{n} videos have no link that works, so they won’t be on the page.", {n:still}) : ""].filter(Boolean).join(" ") + "</p>" : "") +
     '<div class="end"><button class="btn" data-x="zip">Download the zip</button><button class="lnk under" data-x="template">Save as a template</button></div>'; localize(ED);
 }
 $("exportBtn").onclick = () => { endEdit(); drawExport(); ED.showModal(); };
@@ -3094,7 +3122,7 @@ ED.addEventListener("click", async e => {
 async function openZip(file){
   if (dirty && site && !confirm(tr("Open this website? The one on the page is replaced."))) return;
   if (!/\.zip$/i.test(file.name) && file.size < 3e6) try { const t = await file.text(); if (!/"site"\s*:/.test(t) && readPlan(t)) { openAi(t); return; } } catch(e){}      // the plan that an AI wrote
-  try { const all = /\.json$/i.test(file.name) ? [{path:"session.json", blob:file}] : await unzip(file), x = await readPackage(all); begin(x.site); }
+  try { const all = /\.json$/i.test(file.name) ? [{path:"session.json", blob:file}] : await unzip(file), x = await readPackage(all); begin(x.site); if (x.lost) say(tr(x.lost === 1 ? "One picture wasn’t in that file. Open the whole zip, as it was downloaded." : "{n} pictures weren’t in that file. Open the whole zip, as it was downloaded.", {n:x.lost})); }
   catch(e) { say(e.message || "That file can’t be opened."); }
 }
 
@@ -3155,21 +3183,28 @@ AD.addEventListener("input", e => { if (e.target.id === "ai-text") AD.querySelec
 /* ================= START ================= */
 function begin(s){ site = s; past = []; future = []; lastTag = null; dirty = false; openItem = ""; adding = false; tab = "sections"; shownMode = ""; const h = secs().find(x => x.type === "hero") || secs()[0]; sel = h ? h.id : null; $("start").hidden = true; if (cur) PD.close(); if (looking) look(false); last = {}; if (fdoc) { fdoc.getElementById("page").innerHTML = ""; fdoc.defaultView.scrollTo(0, 0); refresh(); } else { refresh(); startFrame(); } }
 async function useTemplate(t){ begin(await bringPhotos(await bringPictures(fromTemplate(t), copy(t.pictures || {}), x => dataBlob(x.data)))); }
-let cat = "";
+let cat = "", nearCards = null;
 function drawStart(){
   const T = SiteCreator.templates, used = SiteCreator.categories.filter(c => T.some(t => t.category === c.id));
   $("cats").innerHTML = [{id:"", name:"All"}, ...used].map(c => '<button data-cat="' + esc(c.id) + '" aria-pressed="' + (c.id === cat) + '">' + esc(c.name) + "</button>").join("");
-  const L = T.filter(t => !cat || t.category === cat || !t.category), ordered = [...L.filter(t => t.category), ...L.filter(t => !t.category)];
-  $("cards").innerHTML = ordered.map(t => '<button class="card" data-t="' + esc(t.id) + '"><span class="shot2"><iframe tabindex="-1" aria-hidden="true" title=""></iframe></span><strong>' + esc(t.name) + '</strong><span class="soft">' + esc((SiteCreator.categories.find(c => c.id === t.category) || {name:"Start with nothing on it"}).name) + "</span></button>").join("");
-  $("cards").querySelectorAll(".card").forEach(c => {
-    const t = T.find(x => x.id === c.dataset.t), s = fromTemplate(t), about = t.pictures || {}, f = c.querySelector("iframe");
+  const ordered = [...T.filter(t => t.category), ...T.filter(t => !t.category)];
+  $("cards").innerHTML = ordered.map(t => '<div class="card" data-card="' + esc(t.id) + '"><div class="shot2"><iframe tabindex="-1" aria-hidden="true" title=""></iframe></div><button data-t="' + esc(t.id) + '"><strong>' + esc(t.name) + '</strong><span class="soft">' + esc((SiteCreator.categories.find(c => c.id === t.category) || {name:"Start with nothing on it"}).name) + "</span></button></div>").join("");
+  if (nearCards) nearCards.disconnect();
+  nearCards = new IntersectionObserver(list => list.forEach(x => { if (x.isIntersecting) { nearCards.unobserve(x.target); fillCard(x.target); } }), {root:$("start"), rootMargin:"600px 0px"});      // each card is drawn when it is about to be seen
+  const fillCard = c => {
+    const t = T.find(x => x.id === c.dataset.card), s = fromTemplate(t), about = t.pictures || {}, f = c.querySelector("iframe");
     f.srcdoc = siteHtml(s, v => v.photo && online() && SiteCreator.photos[v.photo] ? {src:photoFile(v.photo, true)} : v.art ? {src:artUrl(v.art, s.accent)} : about[v.p] ? {src:about[v.p].data, tone:about[v.p].tone} : null).replace(/<script[\s\S]*?<\/script>/g, "").replace(/ loading="lazy"/g, "").replace("</head>", "<style>html{overflow:hidden}</style></head>");
     f.onload = () => [...f.contentDocument.images].forEach(i => { if (i.naturalWidth) return; const n = (i.getAttribute("src").match(/images\/([\w-]+)-small\.webp$/) || [])[1]; secsOf(s).forEach(x => eachPic(x.data, v => { if (n && v.photo === n) i.src = artUrl(v.art, s.accent); })); });
-  });
-  $("fromFile").hidden = online(); localize($("cats")); localize($("cards")); fitCards();
+  };
+  $("fromFile").hidden = online(); localize($("cats")); localize($("cards")); showCat(); $("cards").querySelectorAll(".card").forEach(c => nearCards.observe(c));
+}
+// A category only hides the other cards. Nothing is drawn again
+function showCat(){
+  $("cats").querySelectorAll("[data-cat]").forEach(b => b.setAttribute("aria-pressed", b.dataset.cat === cat));
+  $("cards").querySelectorAll(".card").forEach(c => { const t = SiteCreator.templates.find(x => x.id === c.dataset.card); c.hidden = !!cat && !!t.category && t.category !== cat; }); fitCards();
 }
 const fitCards = () => document.querySelectorAll(".shot2").forEach(x => { x.firstChild.style.transform = "scale(" + x.clientWidth / 1200 + ")"; });
-$("cats").onclick = e => { const b = e.target.closest("[data-cat]"); if (b) { cat = b.dataset.cat; drawStart(); } };
+$("cats").onclick = e => { const b = e.target.closest("[data-cat]"); if (b) { cat = b.dataset.cat; showCat(); } };
 $("cards").onclick = e => { const b = e.target.closest("[data-t]"); if (!b) return; if (dirty && site && !confirm(tr("Start a new website? The one you have open is replaced."))) return; if (b.dataset.busy) return; b.dataset.busy = 1; const l = b.querySelector(".soft"), was = l.textContent, late = setTimeout(() => { l.textContent = tr("Opening…"); }, 400); useTemplate(SiteCreator.templates.find(t => t.id === b.dataset.t)).finally(() => { clearTimeout(late); l.textContent = was; delete b.dataset.busy; }); };
 $("new").onclick = () => { endEdit(); $("start").hidden = false; $("goOn").hidden = true; $("back").hidden = false; setBack(); $("start").scrollTop = 0; drawStart(); };
 const setBack = () => $("back").textContent = tr("Back to {name}", {name:plain(site.name) || tr("my website")});
@@ -3199,7 +3234,7 @@ document.addEventListener("click", e => {
 });
 // The language of the creator: the one of the browser, until the person changes it. The site on the page keeps its own words
 function showLang(){
-  document.documentElement.lang = uiLang; document.title = "Sitiático: " + tr("Static sites, ready to upload"); document.querySelectorAll("[data-do=lang]").forEach(b => { b.textContent = uiLang === "es" ? "EN" : "ES"; b.title = uiLang === "es" ? "English" : "Español"; });
+  document.documentElement.lang = document.body.lang = uiLang; document.title = "Sitiático: " + tr("Static sites, ready to upload"); document.querySelectorAll("[data-do=lang]").forEach(b => { b.textContent = uiLang === "es" ? "EN" : "ES"; b.title = uiLang === "es" ? "English" : "Español"; });
   localize(document.body); if (!$("start").hidden) drawStart(); drawGoOn();
   if (site) { setBack(); $("look").textContent = tr(looking ? "Back to editing" : "Preview"); if (fdoc) fdoc.querySelectorAll(".ed").forEach(x => x._h = null); refresh(); }
 }
