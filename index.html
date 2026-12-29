@@ -622,7 +622,7 @@ SiteCreator.style({
   vars:"--hand:'Kalam',cursive;--hw:900;--hs:-.04em;--r:8px;--rb:10px;--fs:18px;--big:clamp(44px,8vw,108px);--h2:clamp(32px,4.4vw,54px)",
   open:(a, dark, T) => ({...T.plain}),
   tune:(T, a, dark) => { const b = dark ? readable(a, T.plain.bg, 4) : "#111111"; [T.plain, T.soft].forEach(t => { t.fill = b; t.onfill = onColour(b); }); T.soft.bg = dark ? "#1b3b80" : "#f1f4fa"; T.plain.card = T.soft.card = dark ? "#1f428c" : "#fff6b8"; T.plain.line = T.soft.line = dark ? "#4a66a3" : "#c9d2e2"; },
-  css:`body{--lines:rgba(74,128,190,.2);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,var(--lines) 31px,var(--lines) 32px);background-position:0 12px}[data-theme=dark] body{--lines:rgba(255,255,255,.09)}
+  css:`body{--lines:rgba(74,128,190,.2);background-image:linear-gradient(transparent 31px,var(--lines) 31px);background-size:100% 32px;background-position:0 12px}[data-theme=dark] body{--lines:rgba(255,255,255,.09)}
 body::before{content:"";position:fixed;z-index:-1;top:0;bottom:0;left:clamp(9px,calc(50vw - 590px),70px);border-left:2px solid color-mix(in srgb,var(--accent) 45%,transparent);pointer-events:none}.s.t-plain,.s.t-open,.ft.t-plain{background:none}.hd.t-plain{border-bottom:2px dashed var(--line)}.s{overflow-x:clip}
 h1,h2{font-variation-settings:"SOFT" 100,"WONK" 1}.big{line-height:.9}.b-hero.l-side .big{font-size:clamp(40px,6vw,92px)}.big::after{content:"";display:block;width:min(420px,82%);height:20px;margin-top:16px;background:var(--accent);-webkit-mask:var(--wave);mask:var(--wave)}:root{--wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 250 16' preserveAspectRatio='none'%3E%3Cpath d='M3 10C40 3 70 13 108 7S176 3 212 9 238 8 247 5' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 0 0/100% 100%}
 .kicker,.role,figcaption{font-family:var(--hand)}.kicker{font-size:27px;font-weight:700;line-height:1.2;margin-bottom:6px}.b-hero .lead{font:400 clamp(21px,2vw,26px)/1.36 var(--hand);color:var(--ink)}
@@ -827,7 +827,7 @@ SiteCreator.block({
   css:`.big{font-size:var(--big);line-height:1.02;overflow-wrap:break-word}.kicker{margin:0 0 14px;font-weight:600;color:var(--accent)}
 .lead{font-size:clamp(18px,1.7vw,21px);max-width:34em;margin-top:20px}.b-hero .lead{color:var(--muted)}
 .b-hero .btns{margin-top:30px}
-.l-side .w{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}.l-side .sh-tall{max-width:440px;justify-self:end}.l-side .sh-round,.l-side .sh-square{max-width:420px;justify-self:end}
+.l-side .w{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}.l-side .sh-tall{max-width:440px;justify-self:end}.l-side .sh-round,.l-side .sh-square{width:100%;max-width:420px;justify-self:end}
 .l-under .words{max-width:900px;margin-bottom:clamp(32px,5vw,56px)}
 .l-none .words{max-width:960px}
 :root{--over:clamp(60px,11vw,170px)}.b-hero.l-collage{position:relative;z-index:1;padding-bottom:0;text-align:center}.l-collage .words{max-width:860px;margin-inline:auto}.l-collage .lead{margin-inline:auto}.l-collage .btns{justify-content:center}.s.l-collage+.s{padding-top:calc(clamp(56px,8.500vw,112px) + var(--over))}
@@ -2121,7 +2121,7 @@ function tintSvg(site){
   return '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="tint" color-interpolation-filters="sRGB"><feColorMatrix values="' + rows.join(" ") + ' 0 0 0 1 0"/></filter></svg>';
 }
 // The dots: a pattern half see-through over the grey photo. A strong contrast leaves only two tones, and the darker the photo, the larger the dot
-const DOTS_CSS = `.ht{display:block;position:relative;width:100%;height:100%;overflow:hidden;border-radius:inherit;filter:contrast(9) url(#tint)}.sh-free .ht{height:auto}.ht img{filter:grayscale(1) contrast(1.15) brightness(1.08)}.ht i{position:absolute;inset:-50%;rotate:45deg;opacity:.5;background:radial-gradient(circle,#000,#fff) 0 0/var(--dot,5px) var(--dot,5px)}.back,.band,.half{--dot:7px}`;
+const DOTS_CSS = `.ht{display:block;position:relative;width:100%;height:100%;overflow:hidden;border-radius:inherit;filter:contrast(9) url(#tint)}.sh-free .ht{height:auto}.ht img{filter:grayscale(1) contrast(1.15) brightness(1.08)}.ht i{position:absolute;inset:0;opacity:.5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' xmlns:x='http://www.w3.org/1999/xlink' width='80' height='80' viewBox='0 0 2 2' shape-rendering='crispEdges'%3E%3CradialGradient id='g' gradientUnits='userSpaceOnUse' cx='1' cy='1' r='1'%3E%3Cstop/%3E%3Cstop offset='1' stop-color='%23fff'/%3E%3C/radialGradient%3E%3Cpath id='d' d='M1 0 2 1 1 2 0 1z' fill='url(%23g)'/%3E%3Cuse x:href='%23d' x='1' y='1'/%3E%3Cuse x:href='%23d' x='-1' y='1'/%3E%3Cuse x:href='%23d' x='1' y='-1'/%3E%3Cuse x:href='%23d' x='-1' y='-1'/%3E%3C/svg%3E") 0 0/calc(var(--dot,5px)*1.4142) calc(var(--dot,5px)*1.4142)}.back,.band,.half{--dot:7px}`;
 const tintCss = site => site.tint === "dots" ? "\n" + DOTS_CSS + "\n.face img{filter:url(#tint)}" : TINTS.some(t => t[0] && t[0] === site.tint) ? "\n.pic img{filter:url(#tint)}" : "";
 
 const MOTION_HEAD = 'if("IntersectionObserver"in window&&!matchMedia("(prefers-reduced-motion:reduce)").matches){document.documentElement.classList.add("soon");setTimeout(function(){document.documentElement.classList.remove("soon")},2500)}';
@@ -2877,13 +2877,27 @@ function place(){
 }
 const secOfEl = el => { const s = el && el.closest && el.closest("#page > [data-id]"); return s ? s.dataset.id : null; };
 
+function cursorAt(doc, el, x, y){
+  const p = doc.caretPositionFromPoint && doc.caretPositionFromPoint(x, y), r = !p && doc.caretRangeFromPoint && doc.caretRangeFromPoint(x, y), n = p ? p.offsetNode : r ? r.startContainer : null;
+  if (n && el.contains(n)) doc.getSelection().collapse(n, p ? p.offset : r.startOffset);
+}
+// A click on the page chooses the section, and the box or picture inside it
+function choose(t){
+    const id = secOfEl(t) || t.closest("#edHov") && hov.sec; if (!id) return;
+    const it = t.closest("[data-item]"), was = openItem; if (sel === id && it) openItem = it.dataset.item; select(id); if (it && openItem !== it.dataset.item || was !== openItem) { openItem = it ? it.dataset.item : openItem; if (!editing || !panel.contains(document.activeElement)) drawPanel(); }
+    const em = t.closest(".ed-empty"); if (em) openPic(id, em.dataset.pic);
+}
+
 function listen(doc){
   doc.addEventListener("mouseover", e => {
     if (looking || drag) return; const t = e.target; if (t.closest(".ed")) return;
     const n = {sec:secOfEl(t), item:t.closest("[data-item]"), pic:t.closest("[data-pic]")}; if (n.sec !== hov.sec || n.item !== hov.item || n.pic !== hov.pic) { hov = n; place(); }
   });
   doc.documentElement.addEventListener("mouseleave", () => { if (!drag) { hov = {}; place(); } });
-  doc.addEventListener("mousedown", e => { if (looking || e.button) return; const t = e.target.closest("[data-e]"); if (t) startEdit(t); });
+  doc.addEventListener("mousedown", e => { if (looking || e.button) return; const t = e.target.closest("[data-e]"); if (!t) return; startEdit(t); if (e.target.isConnected) return;
+    e.preventDefault(); cursorAt(doc, t, e.clientX, e.clientY); let hit = false; const yes = () => { hit = true; }; doc.addEventListener("click", yes, {once:true, capture:true});
+    doc.addEventListener("mouseup", () => setTimeout(() => { doc.removeEventListener("click", yes, true); if (!hit) choose(t); }), {once:true});
+  });
   doc.addEventListener("click", e => {
     const t = e.target, a = t.closest("a");
     if (a) {                                                                 // links work in the preview, without leaving the creator
@@ -2893,12 +2907,10 @@ function listen(doc){
     if (looking) return;
     const b = t.closest("[data-ed]");
     if (b) { const k = b.dataset.ed; if (k === "up") nudge(sel, -1); else if (k === "down") nudge(sel, 1); else if (k === "twin") twinSec(sel); else if (k === "del") dropSec(sel); else if (k === "add") { adding = true; tab = "sections"; refresh({keepPage:true}); $("panel").scrollTop = 0; } else if (k === "pic") { const id = secOfEl(hov.pic), p = hov.pic.dataset.pic; select(id); openPic(id, p); } else if (k === "item-del") { const id = secOfEl(hov.item), p = hov.item.dataset.item; hov = {}; dropItem(id, p); } return; }
-    const id = secOfEl(t) || t.closest("#edHov") && hov.sec; if (!id) return;
-    const it = t.closest("[data-item]"), was = openItem; if (sel === id && it) openItem = it.dataset.item; select(id); if (it && openItem !== it.dataset.item || was !== openItem) { openItem = it ? it.dataset.item : openItem; if (!editing || !panel.contains(document.activeElement)) drawPanel(); }
-    const em = t.closest(".ed-empty"); if (em) openPic(id, em.dataset.pic);
+    choose(t);
   });
   doc.addEventListener("dblclick", e => { if (looking) return; const p = e.target.closest("[data-pic]"); if (p) openPic(secOfEl(p), p.dataset.pic); });
-  doc.addEventListener("focusout", () => endEdit());
+  doc.addEventListener("focusout", e => { if (editing && e.target === editing.el) endEdit(); });   // only the text that lost the cursor closes
   doc.addEventListener("input", () => {
     if (!editing) return; const v = typed(editing.el).replace(/\u00a0/g, " ").replace(/\r/g, ""), t = editing.many ? v.replace(/\n+$/, "") : v.replace(/\s*\n\s*/g, " "); editing.value = t;
     const {id, path} = editing; write(id, path, t, "e" + (path[0] === "@" ? null : id) + path, {keepPanel:true}); syncField(path, t);

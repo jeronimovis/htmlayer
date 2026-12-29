@@ -30,7 +30,7 @@ Sitiático is a web page that makes web pages. It is for people who have somethi
 
 ## Quick start
 
-1. [Open Sitiático](https://jeronimovis.github.io/sitiatico/) on a computer, in Chrome or Edge.
+1. [Open Sitiático](https://jeronimovis.github.io/sitiatico/) on a computer, in an up-to-date browser.
 2. Choose a template and change the texts and pictures.
 3. Click **Export zip**.
 4. Upload what is inside the `site` folder to Neocities, GitHub Pages or any other host. The [guide](https://jeronimovis.github.io/sitiatico/reference.html) includes a Neocities tutorial.
@@ -89,7 +89,7 @@ Sitiático es una página web que hace páginas web. Está pensada para quienes 
 
 ### Cómo se usa
 
-1. [Abrí Sitiático](https://jeronimovis.github.io/sitiatico/) en una computadora, con Chrome o Edge.
+1. [Abrí Sitiático](https://jeronimovis.github.io/sitiatico/) en una computadora, con un navegador actualizado.
 2. Elegí una plantilla y cambiá los textos y las imágenes.
 3. Hacé clic en **Exportar zip**.
 4. Subí lo que está adentro de la carpeta `site` a Neocities, GitHub Pages o cualquier otro servicio. La [guía](https://jeronimovis.github.io/sitiatico/reference.html) trae un tutorial de Neocities.
