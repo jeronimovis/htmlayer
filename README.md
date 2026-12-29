@@ -26,7 +26,7 @@ Sitiático is a web page that makes web pages. It is for people who have somethi
 - **Thirteen styles:** each one changes the letters and shapes of the whole site. Add a logo and the site takes its colour.
 - **Photos made light:** a 5 MB photo usually ends up under 400 KB. A tint can bring photos from different places together, or print them in dots like a poster.
 - **Light and dark, computer and phone:** every site includes all of them.
-- **Start with an AI:** give your photos and notes to Claude, ChatGPT, Gemini or another AI. It writes the plan and Sitiático builds the site.
+- **Start with an AI:** give your photos and notes to Claude, with the skill, and it returns the finished site in a zip. With ChatGPT, Gemini or another AI, it writes a plan and Sitiático builds the site.
 
 ## Quick start
 
@@ -85,7 +85,7 @@ Sitiático es una página web que hace páginas web. Está pensada para quienes 
 - **Trece estilos:** cada uno cambia las letras y las formas de todo el sitio. Si agregás un logo, el sitio toma su color.
 - **Fotos livianas:** una foto de 5 MB suele quedar en menos de 400 KB. Un tinte ayuda a que fotos de distintos lugares combinen entre sí, o las imprime en puntos, como un afiche.
 - **Claro y oscuro, computadora y celular:** todos los sitios los incluyen.
-- **Empezar con una IA:** dale tus fotos y tus notas a Claude, ChatGPT, Gemini u otra IA. Ella escribe el plan y Sitiático arma el sitio.
+- **Empezar con una IA:** dale tus fotos y tus notas a Claude, con la skill, y te devuelve el sitio terminado en un zip. ChatGPT, Gemini u otra IA escriben un plan y Sitiático arma el sitio.
 
 ### Cómo se usa
 

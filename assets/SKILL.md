@@ -9,7 +9,7 @@ You are going to help a person make their website with Sitiático, a tool that b
 
 ## 1. Look and ask
 
-You need two things: the photos and some information (what they do, where, for whom, how to reach them). The photos usually come as a **photo sheet**: one picture with all of them, each with its number and file name. If they don't have it yet, tell them that Sitiático makes it: **Start with an AI** ("Empezar con una IA"), step 1. If they send loose photos, use their file names. Look at every photo. If you can't see pictures, say so, and ask the person to describe each numbered photo in a few words.
+You need two things: the photos and some information (what they do, where, for whom, how to reach them). The photos usually come as a **photo sheet**: one picture with all of them, each with its number and file name. If they don't have it yet, tell them that Sitiático makes it: **Start with an AI** ("Empezar con una IA"), **ChatGPT, Gemini or another one** ("ChatGPT, Gemini u otra"), step 1. If they send loose photos, use their file names. Look at every photo. If you can't see pictures, say so, and ask the person to describe each numbered photo in a few words.
 
 Then send one short message with the sections you suggest, in order, the style, and the photo for the top, and ask only what you couldn't find out. How visitors can get in touch is the most important thing. Wait for the answer before writing the plan. If the person has already told you to go ahead, do it.
 
@@ -81,4 +81,4 @@ Answer with **one code block that holds only the JSON**, complete, with straight
 
 ## 3. Tell them what to do with it
 
-After the code block, in the person's language and in a few lines: copy the whole block, go back to Sitiático, open **Start with an AI** ("Empezar con una IA"), paste it in step 3 and click **Build the site** ("Armar el sitio"). Say what was missing and what they should check. If they ask for changes later, small ones are quicker by hand in Sitiático; for large ones, write the whole plan again.
+After the code block, in the person's language and in a few lines: copy the whole block, go back to Sitiático, open **Start with an AI** ("Empezar con una IA"), choose **ChatGPT, Gemini or another one** ("ChatGPT, Gemini u otra"), paste it in step 3 and click **Build the site** ("Armar el sitio"). Say what was missing and what they should check. If they ask for changes later, small ones are quicker by hand in Sitiático; for large ones, write the whole plan again.
