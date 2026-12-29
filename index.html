@@ -74,7 +74,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent)}
 .end{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:18px}
 #export{width:min(480px,calc(100vw - 24px))}
 
-#ai{width:min(620px,calc(100vw - 24px))}.do{list-style:none;counter-reset:d;padding:0;margin:20px 0 0}.do>li{counter-increment:d;position:relative;padding:16px 0 18px 46px;border-top:1px solid var(--line)}.do>li::before{content:counter(d);position:absolute;left:0;top:15px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on);font-weight:600}.do h3{font-size:18px;line-height:30px;letter-spacing:-.02em}.do p{margin-top:3px}.do .end{margin-top:12px;gap:8px 12px}.do textarea{margin-top:10px;font-size:14px}.do .note{margin:12px 0 0}#ai.over{outline:3px solid var(--accent)}.do ul{margin:12px 0 0;padding-left:20px}.do li li+li{margin-top:7px}
+#ai{width:min(620px,calc(100vw - 24px))}.do{list-style:none;counter-reset:d;padding:0;margin:20px 0 0}.do>li{counter-increment:d;position:relative;padding:16px 0 18px 46px;border-top:1px solid var(--line)}.do>li::before{content:counter(d);position:absolute;left:0;top:15px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on);font-weight:600}.do h3{font-size:18px;line-height:30px;letter-spacing:-.02em}.do p{margin-top:3px}.do .end{margin-top:12px;gap:8px 12px}.do textarea{margin-top:10px;font-size:14px}.do .note{margin:12px 0 0}#ai.over{outline:3px solid var(--accent)}.do ul{margin:12px 0 0;padding-left:20px}.do li li+li{margin-top:7px}.do .go{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;margin-top:6px}.skills{border-top:1px solid var(--line);padding-top:16px}.skills h3{font-size:18px;letter-spacing:-.02em}.skills ul{list-style:none;margin:8px 0 0;padding:0}.skills li{padding:7px 0}.skills li a{color:var(--ink);font-weight:500;margin-right:6px}.skills p a{color:var(--ink);display:inline-block;padding:10px 0}
 .by-ai{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin:-8px 0 18px;color:var(--soft)}
 
 /* Start: choose a template */
@@ -89,6 +89,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent)}
 @media(max-width:1180px){#siteName{visibility:hidden}.bar{padding:6px 10px}}
 .bar button{white-space:nowrap;flex:none}@media(max-width:1060px){.bar{flex-wrap:wrap}#siteName{display:none}.bar h1{margin-right:auto}}
 @media(max-width:900px){.bar{flex-wrap:wrap}.bar h1{font-size:22px}.main{flex-direction:column}#stage{order:-1;flex:1 1 54%}aside{width:100%;flex:1 1 46%;border:0;border-top:1px solid var(--ink)}.upper{max-height:42%}.two{grid-template-columns:minmax(0,1fr)}.start-head{grid-template-columns:minmax(0,1fr);padding:26px 0 20px}.in{padding:0 16px 40px}.cards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.bar>*{order:1}.bar>h1,#siteName,#undo,#redo,.bar>a.ico,.bar>[data-do=theme]{order:0}.start-top{flex-wrap:wrap;gap:0;padding:8px 0}.start-top .mark{font-size:23px;gap:8px}.start-top .mark .s{width:26px;height:26px}.start-top .lnk{padding:0 7px}.start-top .ico{width:40px}#back{order:1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 
@@ -106,7 +107,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent)}
   <button class="lnk" id="look" aria-pressed="false">Preview</button>
   <button class="lnk" id="new">New</button>
   <button class="lnk" data-do="open">Open zip</button>
-  <button class="lnk" data-do="lang" data-own>ES</button><button class="ico" data-do="theme" aria-label="Light or dark" title="Light or dark"><svg class="i moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></svg><svg class="i sun" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M19 5l-1.400 1.400M6.400 17.600L5 19"/></svg></button>
+  <button class="lnk" data-do="lang" data-own>ES</button><a class="ico" href="reference.html" target="_blank" rel="noopener" aria-label="Help" title="Help"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.4a2.7 2.7 0 1 1 3.9 2.4c-.9.5-1.3 1-1.3 2"/><path d="M12 17h.01"/></svg></a><button class="ico" data-do="theme" aria-label="Light or dark" title="Light or dark"><svg class="i moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></svg><svg class="i sun" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M19 5l-1.400 1.400M6.400 17.600L5 19"/></svg></button>
   <button class="btn" id="exportBtn">Export zip</button>
 </header>
 
@@ -122,7 +123,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent)}
 
 <section id="start" aria-label="Choose a template" data-drop="Drop the zip to open your website">
   <div class="in">
-    <div class="start-top"><span class="mark" data-own><svg class="s" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 0H26A6 6 0 0 1 32 6V8H0V6A6 6 0 0 1 6 0zM0 10H14V20H4A4 4 0 0 1 0 16zM16 12H28A4 4 0 0 1 32 16V22H16zM0 24H32V26A6 6 0 0 1 26 32H6A6 6 0 0 1 0 26z"/></svg>Sitiático</span><button class="lnk" id="back" hidden></button><button class="lnk" data-do="open">Open zip</button><button class="lnk" data-do="lang" data-own>ES</button><button class="ico" data-do="theme" aria-label="Light or dark" title="Light or dark"><svg class="i moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></svg><svg class="i sun" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M19 5l-1.400 1.400M6.400 17.600L5 19"/></svg></button></div>
+    <div class="start-top"><span class="mark" data-own><svg class="s" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 0H26A6 6 0 0 1 32 6V8H0V6A6 6 0 0 1 6 0zM0 10H14V20H4A4 4 0 0 1 0 16zM16 12H28A4 4 0 0 1 32 16V22H16zM0 24H32V26A6 6 0 0 1 26 32H6A6 6 0 0 1 0 26z"/></svg>Sitiático</span><button class="lnk" id="back" hidden></button><button class="lnk" data-do="open">Open zip</button><button class="lnk" data-do="lang" data-own>ES</button><a class="ico" href="reference.html" target="_blank" rel="noopener" aria-label="Help" title="Help"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.4a2.7 2.7 0 1 1 3.9 2.4c-.9.5-1.3 1-1.3 2"/><path d="M12 17h.01"/></svg></a><button class="ico" data-do="theme" aria-label="Light or dark" title="Light or dark"><svg class="i moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></svg><svg class="i sun" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M19 5l-1.400 1.400M6.400 17.600L5 19"/></svg></button></div>
     <div class="start-head"><div><h2>Static sites, ready to upload</h2><p>Pick a page to start from. Every word, picture and colour can be changed, and the names and texts in the templates are examples.</p></div></div>
     <div class="go-on" id="goOn" hidden></div>
     <p class="by-ai">Do you have photos and information, and don’t know where to begin?<button class="lnk under" data-do="ai">Start with an AI</button></p>
@@ -253,7 +254,7 @@ SiteCreator.translate("es", {
   /* ----- the bars and the start ----- */
   "Static sites, ready to upload":"Sitios estáticos, listos para subir",
   "Undo":"Deshacer", "Redo":"Rehacer", "Computer":"Computadora", "Phone":"Celular", "Preview":"Vista previa", "Back to editing":"Volver a editar", "New":"Nuevo", "Open zip":"Abrir zip", "Export zip":"Exportar zip",
-  "Light or dark":"Claro u oscuro",
+  "Light or dark":"Claro u oscuro", "Help":"Ayuda",
   "Sections and design":"Secciones y diseño", "Sections":"Secciones", "Design":"Diseño", "Your page":"Tu página", "Choose a template":"Elegir una plantilla",
   "Pick a page to start from. Every word, picture and colour can be changed, and the names and texts in the templates are examples.":"Elegí una página para empezar. Podés cambiar cada palabra, cada imagen y los colores; los nombres y los textos de las plantillas son ejemplos.",
   "Drop the zip to open your website":"Soltá el zip para abrir tu sitio", "All":"Todas", "Start with nothing on it":"Para empezar de cero", "Back to {name}":"Volver a {name}", "my website":"mi sitio",
@@ -277,7 +278,7 @@ SiteCreator.translate("es", {
 
   /* ----- pictures ----- */
   "Drop a picture here":"Soltá una imagen acá", "or click to choose a file":"o hacé clic para elegir un archivo", "Part of the picture you see":"Parte de la imagen que se ve", "Choose a file":"Elegir un archivo", "Or paste a link, or write what you’re looking for":"O pegá un link, o escribí qué buscás", "https://…  or  mountain lake":"https://…  o  lago montaña",
-  "Search Pexels":"Buscar en Pexels", "Get it":"Traerla", "Search on":"Buscar en", "You can also copy a picture anywhere and press {paste} here.":"También podés copiar una imagen de cualquier lado y apretar {paste} acá.", "What it shows, for people who can’t see it":"Qué muestra, para quienes no la pueden ver", "Credit":"Crédito", "Photo: who made it":"Foto: quién la hizo", "Done":"Listo", "Remove":"Quitar",
+  "Search Pexels":"Buscar en Pexels", "Get it":"Traerla", "Open":"Abrir", "Do you use AIs often?":"¿Usás seguido la IA?", "Add a skill to yours, and it already knows what to do.":"Agregale una skill a la tuya y ya sabe qué hacer.", "For Claude. It makes the whole site and gives you the zip.":"Para Claude. Hace el sitio completo y te da el zip.", "For other AIs that accept skills. You won’t have to paste the instructions.":"Para otras IA que aceptan skills. No hace falta pegar las instrucciones.", "Which one to use, and how to add it":"Cuál usar y cómo agregarla", "Search on":"Buscar en", "You can also copy a picture anywhere and press {paste} here.":"También podés copiar una imagen de cualquier lado y apretar {paste} acá.", "What it shows, for people who can’t see it":"Qué muestra, para quienes no la pueden ver", "Credit":"Crédito", "Photo: who made it":"Foto: quién la hizo", "Done":"Listo", "Remove":"Quitar",
   "Saving the picture…":"Guardando la imagen…", "Saving {n} pictures…":"Guardando {n} imágenes…", "{n} pictures are on the page.":"Hay {n} imágenes nuevas en la página.", "nature":"naturaleza",
   "One of the files isn’t a picture the browser can show.":"Uno de los archivos no es una imagen que el navegador pueda mostrar.", "That file isn’t a picture the browser can show.":"Ese archivo no es una imagen que el navegador pueda mostrar.", "This file isn’t a picture the browser can show. Use .jpg, .png or .webp.":"El navegador no puede mostrar este archivo. Usá .jpg, .png o .webp.", "That file isn’t a picture. Use .jpg, .png, .webp, .gif or .svg.":"Ese archivo no es una imagen. Usá .jpg, .png, .webp, .gif o .svg.",
   "The site now has the colour of your logo.":"El sitio tomó el color de tu logo.", "Keep the old one":"Dejar el de antes",
@@ -431,7 +432,7 @@ const WIDE_HERO = `@media(min-width:761px){.b-hero.l-side .w{grid-template-colum
 .b-hero.l-none .words,.b-hero.l-under .words{max-width:none}`;
 
 SiteCreator.style({
-  id:"neon", name:"Neon", head:"Inter", body:"Inter", accent:"#e3f90c",
+  id:"neon", name:"Neon", head:"Inter", body:"Inter", accent:"#e3f90c", colours:["#e3f90c", "#ffc72c", "#3dd9f0", "#ff4f9a"],   // the four of LessonRender
   fonts:"family=Inter:ital,opsz,wght@0,14..32,400..900;1,14..32,400..700",
   stack:"system-ui, sans-serif", paper:"#fefefc", ink:"#0f0f0f", night:"#0f0f0f", nightInk:"#f4f4ef",
   vars:"--hw:900;--hs:-.045em;--r:0px;--rb:999px;--big:clamp(38px,9.4vw,122px);--h2:clamp(31px,4.6vw,54px)",
@@ -1464,7 +1465,7 @@ ${list}
 - Café, shop or place to stay: carousel, prices (it also works as a menu), questions, contact with map.
 - Personal or academic: text, prices (it works as a list of publications, with the year as the price), contact.
 
-**Style.** editorial or classic: lawyers, writers, consultants. modern or grid: health, technology, services. friendly, notebook or pastel: children, languages, community. storybook: food, crafts, countryside. bold, neon or concrete: design, music, events. blueprint: architects, engineers. future: science fiction, games.
+**Style.** editorial or classic: lawyers, writers, consultants. modern or grid: health, technology, services. friendly, notebook or pastel: children, languages, community. storybook: food, crafts, countryside. bold, neon or concrete: design, music, events. (Neon is yellow; with \`accent\` it can also be "#ffc72c", "#3dd9f0" or "#ff4f9a".) blueprint: architects, engineers. future: science fiction, games.
 
 **Photos.** The best one goes at the top. \`behind\` needs a wide photo with a calm area at the lower left, where the text goes; for a person or a tall photo use \`side\` with \`"shape": "tall"\`. A tall photo in a wide space loses the head, so use \`at\` between 10 and 30. In boxes, put a picture in all or in none. Use each photo once, and leave out the weak ones: Sitiático keeps them at hand.
 
@@ -1649,6 +1650,8 @@ function fieldHtml(id, f, base, d){
   return "";
 }
 let linkOpen = "";
+// A style can bring its own set of colours ("colours"), as Neon does. They belong to the style, so another style changes them for its own
+const coloursOf = st => st.colours || [st.accent];
 const ACCENTS = ["#1d4f91", "#0f6b75", "#1d5a49", "#5f6b1f", "#8a4a22", "#c2371d", "#7a2436", "#5b3a8c", "#222222"];
 function drawPanel(){
   const P = $("panel"), y = P.scrollTop, was = P.dataset.of; let html = "", of = tab;
@@ -1676,7 +1679,7 @@ function designHtml(){
   const head = secs().find(s => s.type === "header"), T = (k, label, v, ph) => '<div class="f"><div class="l"><label for="d-' + k + '">' + label + '</label></div><input type="text" id="d-' + k + '" data-p="@' + k + '" value="' + esc(v) + '" placeholder="' + (ph || "") + '"></div>';
   const S = (k, label, list, v) => '<div class="f"><div class="l"><label for="d-' + k + '">' + label + '</label></div><select id="d-' + k + '" data-p="@' + k + '">' + list.map(o => '<option value="' + o[0] + '"' + (o[0] === v ? " selected" : "") + ">" + o[1] + "</option>").join("") + "</select></div>";
   return '<div class="head"><h2>The whole site</h2></div>' + T("name", "Name of the site", site.name) + (head ? blockOf(head).fields.filter(f => f.logo).map(f => fieldHtml(head.id, f, "", head.data)).join("") : "") +
-    '<div class="f"><div class="l"><span>Colour</span></div><div class="sw">' + [...new Set([SiteCreator.styles[site.style].accent, ...ACCENTS])].map(c => '<button data-accent="' + c + '" aria-label="' + c + '" aria-pressed="' + (c === site.accent) + '" style="background:' + c + '"></button>').join("") + '<label class="any" title="Any colour" style="background:conic-gradient(#d33,#db3,#3a4,#3bc,#35c,#a3b,#d33)"><input type="color" id="d-any" data-any value="' + site.accent + '" aria-label="Any colour" style="opacity:0"></label></div></div>' +
+    '<div class="f"><div class="l"><span>Colour</span></div><div class="sw">' + [...new Set(SiteCreator.styles[site.style].colours ? [...coloursOf(SiteCreator.styles[site.style]), site.accent] : [SiteCreator.styles[site.style].accent, ...ACCENTS])].map(c => '<button data-accent="' + c + '" aria-label="' + c + '" aria-pressed="' + (c === site.accent) + '" style="background:' + c + '"></button>').join("") + '<label class="any" title="Any colour" style="background:conic-gradient(#d33,#db3,#3a4,#3bc,#35c,#a3b,#d33)"><input type="color" id="d-any" data-any value="' + site.accent + '" aria-label="Any colour" style="opacity:0"></label></div></div>' +
     '<div class="f"><div class="l"><span>Style</span></div><div class="looks">' + Object.values(SiteCreator.styles).map(s => '<button data-look="' + s.id + '" aria-pressed="' + (s.id === site.style) + '" style="' + lookCard(s) + '"><b style="font-family:\'' + (s.big || s.head) + "'," + s.stack + ";" + "font-weight:" + (s.vars.match(/--hw:(\d+)/) || ["", 600])[1] + '">Aa</b><span>' + esc(s.name) + "</span></button>").join("") + "</div></div>" +
     S("tint", "Tint on the photos", TINTS, site.tint || "") + '<p class="soft small" style="margin-top:6px">The colour of the site over all of them, so they look like a set. A photo that opens large shows its own colours.</p>' +
     T("desc", "One line about it, for Google", site.desc) + S("lang", "Language of the site", LANGS, site.lang) +
@@ -1703,7 +1706,7 @@ panel.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return; const D = b.dataset, it = b.closest("[data-it]"), q = it && it.dataset.it;
   if (D.kind) addSec(D.kind); else if (D.pick) openPic(pathId(D.pick), D.pick);
   else if (D.sec === "del") dropSec(sel); else if (D.sec === "twin") twinSec(sel);
-  else if (D.tone) change(() => secById(sel).tone = D.tone); else if (D.accent) change(() => { site.accent = D.accent; site.own = D.accent !== SiteCreator.styles[site.style].accent; }); else if (D.look) setLook(D.look);
+  else if (D.tone) change(() => secById(sel).tone = D.tone); else if (D.accent) change(() => { site.accent = D.accent; site.own = !coloursOf(SiteCreator.styles[site.style]).includes(D.accent); }); else if (D.look) setLook(D.look);
   else if (D.itAdd) addItem(sel, D.itAdd); else if ("itUp" in D) moveItem(sel, listOf(q), placeOf(q), placeOf(q) - 1); else if ("itDown" in D) moveItem(sel, listOf(q), placeOf(q), placeOf(q) + 1); else if ("itDel" in D) dropItem(sel, q);
   else if (D.mark) { const x = b.closest(".f").querySelector("textarea"); mark(x, D.mark); }
 });
@@ -1992,6 +1995,7 @@ async function openZip(file){
 }
 
 /* ================= A SITE WRITTEN BY AN AI ================= */
+const AIS = [["Claude", "https://claude.ai/new"], ["Gemini", "https://gemini.google.com/app"], ["ChatGPT", "https://chatgpt.com/"]];
 const AD = $("ai"); let ai = {photos:[], text:"", note:"", bad:false, busy:"", copied:false, sheet:false, done:null};
 async function openAi(text){
   const now = $("ai-text"); if (now) ai.text = now.value; AD.innerHTML = "";
@@ -2004,8 +2008,9 @@ function drawAi(){
     '<p class="soft" style="margin-top:8px">Claude, ChatGPT, Gemini or another one writes the site with your information. Sitiático builds it, and you finish it.</p><ol class="do">' +
     "<li><h3>Choose your photos</h3>" + (ai.busy ? small('<span data-own role="status">' + esc(ai.busy) + "</span>") : n ? '<p data-own>' + esc(tr(n === 1 ? "One photo." : "{n} photos.", {n})) + "</p>" : small("Your ten or twenty best ones, and your logo if you have one.")) +
     (n && !ai.busy ? small("The sheet is a single picture with all your photos, numbered, so the AI knows which is which.") : "") + '<div class="end">' + (n && !ai.busy ? '<button class="btn' + (ai.sheet ? " quiet" : "") + '" data-ai="sheet">Download the photo sheet</button><button class="lnk under" data-ai="photos">Choose others</button>' : '<button class="btn" data-ai="photos"' + (ai.busy ? " disabled" : "") + ">Choose photos</button>") + "</div></li>" +
-    "<li><h3>Talk to the AI</h3>" + small("Copy the instructions and paste them into the AI. In the same message, attach the photo sheet and tell it what you do, where, and how people can reach you.") + '<div class="end"><button class="btn' + (n && ai.sheet && !ai.copied ? "" : " quiet") + '" data-ai="copy">' + (ai.copied ? "Copied" : "Copy the instructions") + "</button></div></li>" +
-    "<li><h3>Bring its answer</h3>" + small("When the AI gives you the plan, copy the whole block and paste it here.") + '<textarea id="ai-text" rows="4" spellcheck="false" aria-label="The plan from the AI" placeholder="{ &quot;name&quot;: …">' + esc(ai.text) + "</textarea>" + (ai.note ? '<p class="note' + (ai.bad ? " bad" : "") + '" role="alert"><span data-own>' + esc(ai.note) + "</span></p>" : "") + '<div class="end"><button class="btn' + (ai.text.trim() ? "" : " quiet") + '" data-ai="build"' + (ai.busy ? " disabled" : "") + '>Build the site</button><button class="lnk under" data-ai="file">Or choose the file</button></div></li></ol>'); localize(AD);
+    "<li><h3>Talk to the AI</h3>" + small("Copy the instructions and paste them into the AI. In the same message, attach the photo sheet and tell it what you do, where, and how people can reach you.") + '<div class="end"><button class="btn' + (n && ai.sheet && !ai.copied ? "" : " quiet") + '" data-ai="copy">' + (ai.copied ? "Copied" : "Copy the instructions") + '</button></div><p class="go"><span class="soft small">Open</span>' + AIS.map(a => '<a class="lnk under" href="' + a[1] + '" target="_blank" rel="noopener">' + a[0] + "</a>").join("") + "</p></li>" +
+    "<li><h3>Bring its answer</h3>" + small("When the AI gives you the plan, copy the whole block and paste it here.") + '<textarea id="ai-text" rows="4" spellcheck="false" aria-label="The plan from the AI" placeholder="{ &quot;name&quot;: …">' + esc(ai.text) + "</textarea>" + (ai.note ? '<p class="note' + (ai.bad ? " bad" : "") + '" role="alert"><span data-own>' + esc(ai.note) + "</span></p>" : "") + '<div class="end"><button class="btn' + (ai.text.trim() ? "" : " quiet") + '" data-ai="build"' + (ai.busy ? " disabled" : "") + '>Build the site</button><button class="lnk under" data-ai="file">Or choose the file</button></div></li></ol>' +
+    '<div class="skills"><h3>Do you use AIs often?</h3><p class="soft small">Add a skill to yours, and it already knows what to do.</p><ul><li><a class="under" href="assets/sitiatico-site.skill" download>sitiatico-site.skill</a> <span class="soft small">For Claude. It makes the whole site and gives you the zip.</span></li><li><a class="under" href="assets/SKILL.md" download>SKILL.md</a> <span class="soft small">For other AIs that accept skills. You won’t have to paste the instructions.</span></li></ul><p><a class="under small" href="reference.html#ai" target="_blank" rel="noopener">Which one to use, and how to add it</a></p></div>'); localize(AD);
 }
 async function aiPhotos(files){
   const list = [...files].filter(f => isPicFile(f) || /\.hei[cf]$/i.test(f.name)).sort(byName), out = [], bad = []; if (!list.length) return; ai.note = "";

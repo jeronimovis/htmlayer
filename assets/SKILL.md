@@ -68,7 +68,7 @@ Answer with **one code block that holds only the JSON**, complete, with straight
 - Café, shop or place to stay: carousel, prices (it also works as a menu), questions, contact with map.
 - Personal or academic: text, prices (it works as a list of publications, with the year as the price), contact.
 
-**Style.** editorial or classic: lawyers, writers, consultants. modern or grid: health, technology, services. friendly, notebook or pastel: children, languages, community. storybook: food, crafts, countryside. bold, neon or concrete: design, music, events. blueprint: architects, engineers. future: science fiction, games.
+**Style.** editorial or classic: lawyers, writers, consultants. modern or grid: health, technology, services. friendly, notebook or pastel: children, languages, community. storybook: food, crafts, countryside. bold, neon or concrete: design, music, events. (Neon is yellow; with `accent` it can also be "#ffc72c", "#3dd9f0" or "#ff4f9a".) blueprint: architects, engineers. future: science fiction, games.
 
 **Photos.** The best one goes at the top. `behind` needs a wide photo with a calm area at the lower left, where the text goes; for a person or a tall photo use `side` with `"shape": "tall"`. A tall photo in a wide space loses the head, so use `at` between 10 and 30. In boxes, put a picture in all or in none. Use each photo once, and leave out the weak ones: Sitiático keeps them at hand.
 
