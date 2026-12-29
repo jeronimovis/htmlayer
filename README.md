@@ -20,11 +20,11 @@ Pick a template, change it on the page, and download your website in a zip.</p>
 
 Sitiático is a web page that makes web pages. It is for people who have something to show and have never written code: a teacher, a lawyer, a café, a designer. The interface is in English and Spanish.
 
-- **Seven templates:** law office, university lecturer, language institute, designer, café, cabins to rent and a personal page. You can also start from a blank one.
+- **Eighteen templates:** law office, psychologist, architects, university lecturer, research group, conference, language institute, private teacher, music school, designer, photographer, ceramist, café, cabins to rent, hairdresser, personal page, writer and CV. You can also start from a blank one.
 - **Edit on the page:** click on any text to change it. Drag sections, boxes and pictures to put them in order.
-- **Fourteen kinds of section:** menu, hero, text, picture and text, boxes, picture, gallery, carousel, video, quotes, questions, price list, contact and footer.
+- **Sixteen kinds of section:** menu, hero, text, picture and text, boxes, picture, gallery, carousel, video, quotes, questions, price list, figures, dates, contact with a map, and footer. Many come in several shapes: the top of the page alone has ten.
 - **Thirteen styles:** each one changes the letters and shapes of the whole site. Add a logo and the site takes its colour.
-- **Photos made light:** a 5 MB photo usually ends up under 400 KB. A tint can bring photos from different places together.
+- **Photos made light:** a 5 MB photo usually ends up under 400 KB. A tint can bring photos from different places together, or print them in dots like a poster.
 - **Light and dark, computer and phone:** every site includes all of them.
 - **Start with an AI:** give your photos and notes to Claude, ChatGPT, Gemini or another AI. It writes the plan and Sitiático builds the site.
 
@@ -61,13 +61,13 @@ To have your own copy online, fork the repository and turn on GitHub Pages. The 
 
 ## Privacy
 
-Your texts and photos stay in your browser and in the zip you download. Sitiático contacts other websites for the letters (Google Fonts) and when you paste a link to a picture or a video. If a website refuses to give a picture, the free service wsrv.nl fetches it.
+Your texts and photos stay in your browser and in the zip you download. Sitiático contacts other websites for the letters (Google Fonts), for the map of an address (Google Maps), and when you paste a link to a picture or a video. If a website refuses to give a picture, the free service wsrv.nl fetches it.
 
 ## Credits
 
 Sitiático is made by [Jerónimo Visñovezky](https://jeronimov.org), English teacher, with help from Claude. The code has an MIT licence.
 
-The photos of the templates come from [Pexels](https://www.pexels.com) and follow the [Pexels licence](https://www.pexels.com/license/). They are by Amar, Ariane Dias, Artem Podrez, August de Richelieu, Clickerhappy, cottonbro, Ekaterina Bolovtsova, Greta Hoffman, Hannah Nelson, Kevin Bidwell, Kevin Yung, Lauren Heaton, Max Fischer, Pavel Danilyuk, Peter Scott, Pixabay, Sara Rubini, Shuaizhi Tian, Tony Zohari and Yan Krukov.
+The photos of the templates come from [Pexels](https://www.pexels.com) and follow the [Pexels licence](https://www.pexels.com/license/). They are by Amar, Ariane Dias, Artbovich, Artem Podrez, Asad Photo, August de Richelieu, Carlosrubiot, Clickerhappy, cottonbro, Delbeautybox, Ekaterina Bolovtsova, fromthebeginning2022, Greta Hoffman, Hannah Nelson, Helena Lopes, Irbaf Photo, Jari Lobo, Jibarofoto, Jonathan Borba, Kevin Bidwell, Kevin Yung, KoolShooters, Lauren Heaton, MART PRODUCTION, Max Fischer, Mehmet Ali Gokcimen, Merve Bayar, Mustapha Ouhammouch, Pavel Danilyuk, Peter Scott, Pixabay, Rene Terp, Ricardo Martinez Gonzalez, Ron Lach, Sara Rubini, Shuaizhi Tian, Steph, Thiagomobile, Tima Miroshnichenko, tkirkgoz, Tony Zohari, Waseem Kahlool, Willfotografia, Yan Krukov and Zeeshaan Shabbir.
 
 ---
 
@@ -79,10 +79,11 @@ The photos of the templates come from [Pexels](https://www.pexels.com) and follo
 
 Sitiático es una página web que hace páginas web. Está pensada para quienes tienen algo que mostrar y nunca escribieron código: un docente, una abogada, un café, una diseñadora.
 
-- **Siete plantillas:** estudio jurídico, docente universitaria, instituto de idiomas, diseñadora, café, cabañas en alquiler y página personal. También podés empezar con una en blanco.
+- **Dieciocho plantillas:** estudio jurídico, psicólogo, arquitectos, docente universitaria, grupo de investigación, congreso, instituto de idiomas, profe particular, escuela de música, diseñadora, fotógrafo, ceramista, café, cabañas en alquiler, peluquería, página personal, escritor y currículum. También podés empezar con una en blanco.
+- **Dieciséis tipos de sección:** menú, portada, texto, imagen y texto, cuadros, imagen, galería, carrusel, video, testimonios, preguntas, precios, números, fechas, contacto con mapa y pie de página. Muchas vienen en varias formas: la portada sola tiene diez.
 - **Se edita en la página:** hacé clic en cualquier texto para cambiarlo. Arrastrá las secciones, los cuadros y las imágenes para ordenarlos.
 - **Trece estilos:** cada uno cambia las letras y las formas de todo el sitio. Si agregás un logo, el sitio toma su color.
-- **Fotos livianas:** una foto de 5 MB suele quedar en menos de 400 KB. Un tinte ayuda a que fotos de distintos lugares combinen entre sí.
+- **Fotos livianas:** una foto de 5 MB suele quedar en menos de 400 KB. Un tinte ayuda a que fotos de distintos lugares combinen entre sí, o las imprime en puntos, como un afiche.
 - **Claro y oscuro, computadora y celular:** todos los sitios los incluyen.
 - **Empezar con una IA:** dale tus fotos y tus notas a Claude, ChatGPT, Gemini u otra IA. Ella escribe el plan y Sitiático arma el sitio.
 
