@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="es" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -253,6 +253,7 @@ function localize(root){
 SiteCreator.translate("es", {
   /* ----- the bars and the start ----- */
   "Static sites, ready to upload":"Sitios estáticos, listos para subir",
+  "The photos of the templates only appear when Sitiático is on the internet. Opened from your computer, it shows drawings.":"Las fotos de las plantillas solo aparecen cuando Sitiático está en internet. Abierto desde tu computadora, muestra dibujos.",
   "Undo":"Deshacer", "Redo":"Rehacer", "Computer":"Computadora", "Phone":"Celular", "Preview":"Vista previa", "Back to editing":"Volver a editar", "New":"Nuevo", "Open zip":"Abrir zip", "Export zip":"Exportar zip",
   "Light or dark":"Claro u oscuro", "Help":"Ayuda",
   "Sections and design":"Secciones y diseño", "Sections":"Secciones", "Design":"Diseño", "Your page":"Tu página", "Choose a template":"Elegir una plantilla",
@@ -842,7 +843,7 @@ SiteCreator.block({
 .b-hero.l-running{padding-block:clamp(20px,3vw,40px) 0;overflow:hidden}.run{font-size:clamp(92px,21vw,350px);line-height:.95;white-space:nowrap;letter-spacing:-.055em;padding-block:.02em .1em}.run>span:not(.belt){display:block;padding-left:.12em}.belt{display:inline-flex;animation:belt 46s linear infinite}.belt span{flex:none;padding-right:.3em}.run:hover .belt{animation-play-state:paused}@keyframes belt{to{transform:translateX(-50%)}}@media(prefers-reduced-motion:reduce){.belt{animation:none;padding-left:.12em}}
 .l-running .w{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:8px clamp(28px,5vw,72px);align-items:end;padding-block:clamp(18px,3vw,40px) clamp(36px,5vw,64px)}.l-running .kicker{grid-column:1/-1}.b-hero.l-running .lead{margin:0;color:var(--ink);font-size:clamp(20px,2.3vw,31px);line-height:1.3;letter-spacing:-.015em}.b-hero.l-running .btns{margin:0;justify-content:end}.l-running>.pic{aspect-ratio:21/9;border-radius:0}
 @media(max-width:760px){.l-running .w{grid-template-columns:minmax(0,1fr);gap:20px}.b-hero.l-running .btns{justify-content:start}.l-running>.pic{aspect-ratio:4/3}}
-.l-behind{position:relative;overflow:hidden;display:grid;align-items:end;min-height:min(78vh,720px)}.s.b-hero.l-behind{--ink:#fff;--muted:#fff;--accent:#fff}.l-behind .big .tone2{color:rgba(255,255,255,.68)}
+.l-behind{position:relative;overflow:hidden;display:grid;align-items:end;min-height:min(78vh,720px)}.s.b-hero.l-behind{--bg:#15161a;--ink:#fff;--muted:#fff;--accent:#fff}.l-behind .big .tone2{color:rgba(255,255,255,.68)}
 .l-behind>.pic{position:absolute;inset:0;height:100%;aspect-ratio:auto;border-radius:0}.l-behind>.pic::after{content:"";position:absolute;inset:0;background:linear-gradient(to right,rgba(8,9,12,.62),transparent 72%),linear-gradient(to top,rgba(8,9,12,.8),rgba(8,9,12,.3) 62%,rgba(8,9,12,.18));pointer-events:none}
 .l-behind>.w{position:relative;width:100%}.l-behind .words{max-width:760px}
 @media(max-width:760px){.l-side .w{grid-template-columns:minmax(0,1fr)}.l-side .pic{justify-self:start!important;width:100%}.l-side .sh-round{max-width:260px!important}}`
@@ -932,7 +933,7 @@ SiteCreator.block({
     return '<div class="w">' + h.top() + (h.edit ? '<div class="vid">' + pic + play + "</div>" : v ? '<a class="vid" href="' + esc(v.page) + '" data-embed="' + esc(v.embed) + '" aria-label="' + h.say("play") + '">' + pic + play + "</a>" : "") + "</div>";
   },
   css:`.vid{position:relative;display:block;aspect-ratio:16/9;background:#111;border-radius:var(--r);overflow:hidden}.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.play{position:absolute;inset:0;margin:auto;display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:rgba(10,11,14,.78);pointer-events:none}.play svg{width:38px;height:38px;fill:#fff}.vid:hover .play{background:#0a0b0e}`,
-  js:`document.addEventListener("click",function(e){var a=e.target.closest("a.vid");if(!a||location.protocol==="file:")return;e.preventDefault();var d=document.createElement("div"),f=document.createElement("iframe");d.className="vid";f.src=a.dataset.embed;f.allow="autoplay; fullscreen; encrypted-media; picture-in-picture";f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";f.title=a.getAttribute("aria-label");d.appendChild(f);a.replaceWith(d)});`
+  js:`document.addEventListener("click",function(e){var a=e.target.closest("a.vid");if(!a||/^file:/.test(document.baseURI))return;e.preventDefault();var d=document.createElement("div"),f=document.createElement("iframe");d.className="vid";f.src=a.dataset.embed;f.allow="autoplay; fullscreen; encrypted-media; picture-in-picture";f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";f.title=a.getAttribute("aria-label");d.appendChild(f);a.replaceWith(d)});`
 });
 
 SiteCreator.block({
@@ -992,7 +993,7 @@ SiteCreator.block({
   fields:[F.text("title", "Heading"), F.area("text", "Text"), F.text("email", "Email"), F.text("whatsapp", "WhatsApp", {ph:"+54 9 351 …"}), F.text("phone", "Phone number"), F.text("place", "Address"), F.area("hours", "Opening hours"), F.check("map", "Show a map of the address")],
   start:{title:"Get in touch", text:"Say how people can reach you.", email:"hello@example.com", map:true},
   html:h => {
-    const row = (k, icon, to) => { const v = h.d(k); return v || h.edit && k === "email" ? '<li><svg viewBox="0 0 24 24" aria-hidden="true">' + icon + "</svg>" + (to && !h.edit ? '<a href="' + esc(to(v)) + '">' + esc(plain(v)) + "</a>" : h.text(k, "span")) + "</li>" : ""; };
+    const row = (k, icon, to) => { const v = h.d(k); return v ? '<li><svg viewBox="0 0 24 24" aria-hidden="true">' + icon + "</svg>" + (to && !h.edit ? '<a href="' + esc(to(v)) + '">' + esc(plain(v)) + "</a>" : k === "hours" ? h.area(k, "open-at") : h.text(k, "span")) + "</li>" : ""; };
     const place = plain(h.d("place")), map = h.d("map") && place, digits = v => plain(v).replace(/\D/g, "");
     return '<div class="w' + (map ? " mapped" : "") + '"><div>' + h.text("title", "h2") + h.area("text", "prose") + '<ul class="ways">' +
       row("email", '<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>', v => "mailto:" + plain(v)) +
@@ -1002,7 +1003,7 @@ SiteCreator.block({
       row("hours", '<path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"/>') + "</ul></div>" +
       (map ? '<div class="map"><iframe loading="lazy" title="' + esc(place) + '" src="https://maps.google.com/maps?q=' + encodeURIComponent(place) + '&amp;z=15&amp;output=embed"></iframe></div>' : "") + "</div>";
   },
-  css:`.b-contact h2{font-size:clamp(32px,4.8vw,60px)}.b-contact .prose{margin-top:14px;max-width:36em}.ways{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:14px;font-size:19px}.ways li{display:flex;gap:14px;align-items:flex-start;overflow-wrap:anywhere}.ways svg{flex:none;width:24px;height:24px;margin-top:3px;fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}.ways a{color:inherit}.mapped{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px clamp(28px,5vw,72px)}.map{min-height:360px;border-radius:var(--r);overflow:hidden;background:var(--card);border:1px solid var(--line)}.map iframe{display:block;width:100%;height:100%;min-height:360px;border:0}
+  css:`.b-contact h2{font-size:clamp(32px,4.8vw,60px)}.b-contact .prose{margin-top:14px;max-width:36em}.ways{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:14px;font-size:19px}.ways li{display:flex;gap:14px;align-items:flex-start;overflow-wrap:anywhere}.ways svg{flex:none;width:24px;height:24px;margin-top:3px;fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}.ways a{color:inherit}.open-at p{margin:0}.open-at p+p{margin-top:.5em}.mapped{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px clamp(28px,5vw,72px)}.map{min-height:360px;border-radius:var(--r);overflow:hidden;background:var(--card);border:1px solid var(--line)}.map iframe{display:block;width:100%;height:100%;min-height:360px;border:0}
 @media(max-width:760px){.mapped{grid-template-columns:minmax(0,1fr)}}`
 });
 
@@ -2166,7 +2167,7 @@ function helper(data, base, C, block, fields){
     href(v){
       v = String(v || "").trim();
       if (v[0] === "#") return C.anchors[v.slice(1)] ? "#" + C.anchors[v.slice(1)] : "";
-      if (/^[\w./-]+\.(html?|pdf|zip|docx?|mp3)$/i.test(v) && !/^\w+\.\w+\//.test(v)) return esc(v);
+      if (/^[\w./-]+\.(html?|pdf|zip|docx?|mp3)$/i.test(v) && !/^[\w-]+(\.[\w-]+)+\//.test(v)) return esc(v);
       return esc(address(v));
     },
     link(k, to, cls){
@@ -2289,17 +2290,21 @@ async function pack(im, w, h, clear, goal){                                  // 
   }
   return b;
 }
+function seeThrough(im, w, h){                                               // looks at a small copy of the picture
+  const c = document.createElement("canvas"), g = c.getContext("2d", {willReadFrequently:true}), t = Math.min(1, 400 / Math.max(w, h)); c.width = Math.max(1, w * t); c.height = Math.max(1, h * t); g.drawImage(im, 0, 0, c.width, c.height);
+  const d = g.getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4) if (d[i] < 250) return true; return false;
+}
 async function forWeb(blob){                                                 // .gif and .svg stay as they are, and so does what already follows the standard
   const s = await size(blob); if (!s) throw new Error("not a picture"); const was = blob.size, long = Math.max(s.w, s.h);
   if (/gif|svg/.test(blob.type) || blob.type === "image/webp" && long <= PHOTO.big && was <= PHOTO.bigBytes) return {blob, ...s};
   const im = await draw(blob), k = Math.min(1, PHOTO.big / long), w = Math.round(s.w * k), h = Math.round(s.h * k);
-  let clear = false; if (!/jpe?g/.test(blob.type)) { const c = document.createElement("canvas"), g = c.getContext("2d", {willReadFrequently:true}), t = Math.min(1, 400 / long); c.width = Math.max(1, s.w * t); c.height = Math.max(1, s.h * t); g.drawImage(im, 0, 0, c.width, c.height); const d = g.getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4) if (d[i] < 250) { clear = true; break; } }
+  const clear = !/jpe?g/.test(blob.type) && seeThrough(im, s.w, s.h);
   const b = await pack(im, w, h, clear, k === 1 ? Math.min(PHOTO.bigBytes, was) : PHOTO.bigBytes);
   return b.size < was || k < 1 || /jpe?g/.test(blob.type) ? {blob:b, w, h, was} : {blob, ...s};
 }
 async function smallOnes(site){                                              // the small copy of every photo that needs one
   const L = new Set(); secsOf(site).filter(s => !s.hidden).forEach(s => eachPic(s.data, v => v.p && Pics.has(v.p) && L.add(Pics.get(v.p))));
-  for (const r of L) { if (r.small || r.w < PHOTO.small * 1.25 || /gif|svg/.test(r.blob.type)) continue; const w = PHOTO.small, h = Math.round(r.h * w / r.w), b = await pack(await draw(r.blob), w, h, r.blob.type === "image/png", PHOTO.smallBytes); if (b.size < r.blob.size * .8) r.small = {blob:b, w, h}; }
+  for (const r of L) { if (r.small || r.w < PHOTO.small * 1.25 || /gif|svg/.test(r.blob.type)) continue; const w = PHOTO.small, h = Math.round(r.h * w / r.w), im = await draw(r.blob), b = await pack(im, w, h, !/jpe?g/.test(r.blob.type) && seeThrough(im, r.w, r.h), PHOTO.smallBytes); if (b.size < r.blob.size * .8) r.small = {blob:b, w, h}; }
 }
 async function getImage(url){
   const r = await fetch(url, {credentials:"omit", referrerPolicy:"no-referrer", signal:AbortSignal.timeout ? AbortSignal.timeout(25000) : undefined});
@@ -2317,7 +2322,7 @@ const dlName = u => { const m = u.match(/[?&]dl=(pexels-[^&#]+)/); return m && P
 const FREE = {"pexels.com":"Pexels", "unsplash.com":"Unsplash", "pixabay.com":"Pixabay", "kaboompics.com":"Kaboompics"};
 const SITES = {"wikimedia.org":"Wikimedia Commons", "staticflickr.com":"Flickr", "ytimg.com":"YouTube", "nasa.gov":"NASA", "guim.co.uk":"The Guardian", "nyt.com":"The New York Times", "imgur.com":"Imgur"};
 function domain(u){ let h; try { h = new URL(u).hostname; } catch(e){ return ""; } const a = h.split("."); return a.slice(/^(co|com|org|net|gob|gov|edu|ac)$/.test(a[a.length - 2]) && a.length > 2 && a[a.length - 1].length === 2 ? -3 : -2).join("."); }
-const photo = () => site && site.lang !== "en" ? "Foto: " : "Photo: ";                  // in the language of the site
+const photo = (s = site) => (s ? s.lang : uiLang) !== "en" ? "Foto: " : "Photo: ";                 // in the language of the site
 const nice = s => s.replace(/[-_]+/g, " ").replace(/\b[a-záéíóúñ]/g, c => c.toUpperCase()).trim();
 function nameCredit(file){                                                   // files downloaded from Pexels and Unsplash carry the photographer's name
   let m; file = file || "";
@@ -2457,7 +2462,7 @@ async function bringPhotos(site){
   await Promise.all(L.map(async v => {
     const name = v.photo, x = SiteCreator.photos[name]; delete v.photo; if (!x || !online()) return;
     try { const r = await fetch(photoFile(name), {signal:AbortSignal.timeout(20000)}), blob = r.ok && await r.blob(); if (!blob || !/^image\//.test(blob.type)) return;
-      v.p = keepPic({blob, w:x.w, h:x.h, credit:photo() + x.by + (x.by === "Pexels" ? "" : ", Pexels"), page:"https://www.pexels.com/photo/" + x.id + "/"}); v.alt = tr(x.alt); v.example = true; delete v.art; } catch(e){}
+      v.p = keepPic({blob, w:x.w, h:x.h, credit:photo(site) + x.by + (x.by === "Pexels" ? "" : ", Pexels"), page:"https://www.pexels.com/photo/" + x.id + "/"}); v.alt = tr(x.alt); v.example = true; delete v.art; } catch(e){}
   }));
   return site;
 }
@@ -2596,14 +2601,14 @@ async function fromPlan(plan, photos){
   const picture = async (v, logo) => {
     if (v == null || v === "") return null; const o = typeof v === "object" ? v : {photo:v}, name = o.photo != null ? o.photo : o.file != null ? o.file : o.src; if (name == null || name === "") return null;
     const p = findPhoto(photos, name); if (!p) { if (!lost.includes(String(name))) lost.push(String(name)); return null; }
-    used.add(p); if (!ids.has(p)) { let t = {}; if (logo) try { t = await readLogo(p.blob); } catch(e){} if (logo === "logo") colour = t.colour || ""; ids.set(p, keepPic({blob:p.blob, w:p.w, h:p.h, credit:words(o.credit) || p.credit || "", page:"", link:"", tone:t.tone || ""})); }
+    used.add(p); if (!ids.has(p)) { let t = {}; if (logo) try { t = await readLogo(p.blob); } catch(e){} if (logo === "logo") colour = t.colour || ""; ids.set(p, keepPic({blob:p.blob, w:p.w, h:p.h, credit:words(o.credit) || (p.credit || "").replace(/^(Photo|Foto): /, photo({lang})), page:"", link:"", tone:t.tone || ""})); }
     const at = parseFloat(o.at); return {p:ids.get(p), alt:words(o.alt), ...(o.zoom === false ? {zoom:false} : {}), ...(at >= 0 && at <= 100 ? {at} : {})};
   };
   const fill = async (fields, d) => {
     const out = {}; for (const f of fields) {
       const v = d && d[f.k]; if (v == null) continue;
       if (f.kind === "pic") { const p = await picture(v, f.logo ? f.k : ""); if (p) out[f.k] = p; }
-      else if (f.kind === "items") { out[f.k] = []; for (const x of Array.isArray(v) ? v : []) if (x) out[f.k].push(await fill(f.fields, typeof x === "object" ? (x.photo != null && f.fields.some(y => y.k === "pic") ? {...x, pic:x} : x) : {[f.fields.find(y => y.kind === "text" || y.kind === "area").k]:x})); }
+      else if (f.kind === "items") { out[f.k] = []; for (const x of Array.isArray(v) ? v : []) if (x) out[f.k].push(await fill(f.fields, typeof x === "object" ? (x.photo != null && f.fields.some(y => y.k === "pic") ? {...x, pic:x} : x) : {[f.pics || (f.fields.find(y => y.kind === "text" || y.kind === "area") || {}).k]:x})); }
       else if (f.kind === "check") out[f.k] = v === true || v === "true";
       else if (f.kind === "choice") { if (f.options.some(o => o[0] === v)) out[f.k] = v; }
       else out[f.k] = Array.isArray(v) ? v.map(words).join(f.kind === "area" ? "\n\n" : ", ") : f.kind === "area" ? words(v).trim() : words(v).replace(/\s+/g, " ").trim();
@@ -2705,6 +2710,9 @@ $("rows").addEventListener("click", e => {
 $("add").onclick = () => { adding = !adding; drawPanel(); refresh({keepPage:true}); };
 
 /* ================= THE PANEL ================= */
+// The name of a box, a price or a picture in the panel: the first words it has
+const itemName = (f, x, i) => f.fields.filter(y => y.kind !== "pic").map(y => plain(x[y.k])).find(Boolean) || tr(f.one).replace(/^./, c => c.toUpperCase()) + " " + (i + 1);
+const renameItem = (id, d) => { const q = d.dataset.it, sec = secById(id), x = q && sec && getAt(sec.data, q); if (x) d.querySelector("summary span").textContent = itemName(itemsField(sec, listOf(q)), x, placeOf(q)); };
 const bgOf = v => { const s = v && picSource(site)(v); return s ? ' style="background-image:url(' + s.src + ')"' : ""; };
 function fieldHtml(id, f, base, d){
   const p = base ? base + "." + f.k : f.k, v = d[f.k], fid = "f-" + p.replace(/\W/g, "-"), at = ' id="' + fid + '" data-p="' + p + '"';
@@ -2722,8 +2730,8 @@ function fieldHtml(id, f, base, d){
       (other ? '<input type="text" style="margin-top:6px" data-p="' + p + '" aria-label="Address" value="' + esc(v) + '" placeholder="https://…">' : ""));
   }
   if (f.kind === "items") return '<div class="f"><div class="l"><span>' + esc(f.label) + '</span></div><div class="its">' + (v || []).map((x, i) => {
-    const q = p + "." + i, pic = f.fields.find(y => y.kind === "pic"), txt = f.fields.filter(y => y.kind !== "pic").map(y => plain(x[y.k])).find(Boolean);
-    return '<details data-it="' + q + '"' + (openItem === q ? " open" : "") + "><summary>" + (pic && x[pic.k] ? "<i" + bgOf(x[pic.k]) + "></i>" : "") + "<span data-own>" + esc(txt || tr(f.one).replace(/^./, c => c.toUpperCase()) + " " + (i + 1)) + "</span></summary><div>" + f.fields.map(y => fieldHtml(id, y, q, x)).join("") +
+    const q = p + "." + i, pic = f.fields.find(y => y.kind === "pic");
+    return '<details data-it="' + q + '"' + (openItem === q ? " open" : "") + "><summary>" + (pic && x[pic.k] ? "<i" + bgOf(x[pic.k]) + "></i>" : "") + "<span data-own>" + esc(itemName(f, x, i)) + "</span></summary><div>" + f.fields.map(y => fieldHtml(id, y, q, x)).join("") +
       '<div style="display:flex;margin-top:8px"><button class="ico" data-it-up aria-label="Move up"' + (i ? "" : " disabled") + ">" + icon(I.up) + '</button><button class="ico" data-it-down aria-label="Move down"' + (i < v.length - 1 ? "" : " disabled") + ">" + icon(I.down) + '</button><button class="ico" data-it-del aria-label="Delete" style="margin-left:auto">' + icon(I.bin) + "</button></div></div></details>";
   }).join("") + '</div><button type="button" class="lnk under" data-it-add="' + p + '" style="padding-left:0">' + esc(tr("Add a {x}", {x:tr(f.one)})) + "</button></div>";
   return "";
@@ -2772,7 +2780,7 @@ panel.addEventListener("input", e => {
   if (t.hasAttribute("data-nav")) { change(() => secById(sel).nav = t.value, "nav" + sel, {keepPanel:true}); return; }
   if (!p || t.tagName === "SELECT" || t.type === "checkbox") return;
   write(pathId(p), p, t.value, "e" + pathId(p) + p, {keepPanel:true});
-  const d = t.closest("details"); if (d && !/link$/i.test(p)) d.querySelector("summary span").textContent = plain(t.value) || "…";
+  const d = t.closest("details"); if (d) renameItem(pathId(p), d);
   if (t.hasAttribute("data-video")) posterFor(sel, t.value);
 });
 panel.addEventListener("change", e => {
@@ -2903,7 +2911,7 @@ function listen(doc){
   doc.addEventListener("dragover", pageOver); doc.addEventListener("drop", pageDrop); doc.addEventListener("dragend", endDrag);
   doc.addEventListener("dragleave", e => { if (!e.relatedTarget) clearDrop(); });
 }
-function syncField(path, v){ panel.querySelectorAll('[data-p="' + path + '"]').forEach(x => { if (x.value !== v) x.value = v; const d = x.closest("details"); if (d) d.querySelector("summary span").textContent = plain(v) || "…"; }); }
+function syncField(path, v){ panel.querySelectorAll('[data-p="' + path + '"]').forEach(x => { if (x.value !== v) x.value = v; const d = x.closest("details"); if (d) renameItem(sel, d); }); }
 // What was typed, letter by letter. innerText would bring the capitals that some styles only show
 function typed(n){ let t = ""; n.childNodes.forEach((c, i) => { if (c.nodeType === 3) t += c.data; else if (c.nodeName === "BR") t += "\n"; else t += (i && /^(DIV|P)$/.test(c.nodeName) && !t.endsWith("\n") ? "\n" : "") + typed(c); }); return t; }
 function startEdit(el){
@@ -3050,7 +3058,7 @@ $("file").onchange = () => { if ($("file").files.length && picked) picked($("fil
 /* ================= THE ZIP ================= */
 const ED = $("export"), zipName = () => (slug(site.name) || "my-website") + ".zip";
 function drawExport(done){
-  let art = 0, dead = 0; const shown = secs().filter(s => !s.hidden && blockOf(s)); shown.forEach(s => { eachPic(s.data, v => { if (v.art || v.example) art++; }); [["btn", "btnLink"], ["btn2", "btn2Link"]].forEach(([a, b]) => { if (s.data[a] && !s.data[b]) dead++; }); if (s.type === "footer") (s.data.items || []).forEach(x => { if (x.title && !x.link) dead++; }); });
+  let art = 0, dead = 0; const go = helper({}, "", context(site, {src:() => null}), null, []).href, shown = secs().filter(s => !s.hidden && blockOf(s)); shown.forEach(s => { eachPic(s.data, v => { if (v.art || v.example) art++; }); [["btn", "btnLink"], ["btn2", "btn2Link"]].forEach(([a, b]) => { if (s.data[a] && !go(s.data[b])) dead++; }); (s.data.items || []).forEach(x => { if (s.type === "footer" ? x.title && !go(x.link) : x.link && !go(x.link)) dead++; }); });
   ED.innerHTML = '<h2 id="expT" data-own>' + esc(zipName()) + '</h2><button class="ico x" data-x="close" aria-label="Close">' + icon(I.x) + "</button>" + (done ? '<p class="note" style="margin-top:14px" role="status">The zip is in your downloads.</p>' : "") +
     '<ul class="pack"><li><b>site</b><span class="soft">The finished website. Upload what is inside this folder.</span></li><li><b>session.json</b><span class="soft">Your work. Keep the zip and open it here to go on editing.</span></li></ul>' +
     (art || dead ? '<p class="small" style="padding-top:11px;border-top:1px solid var(--line);color:var(--warn)">' + [art ? tr(art === 1 ? "One example picture is still on the page." : "{n} example pictures are still on the page.", {n:art}) : "", dead ? tr(dead === 1 ? "One button or link opens nothing yet." : "{n} buttons or links open nothing yet.", {n:dead}) : ""].filter(Boolean).join(" ") + "</p>" : "") +
