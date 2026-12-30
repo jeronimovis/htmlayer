@@ -101,6 +101,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent)}
 :is(h2,.card strong){font-weight:400;letter-spacing:-.045em}.head h2{font-size:27px}dialog h2{font-size:31px}.tabs button{font-weight:500;letter-spacing:-.03em}.btn{font-weight:500}.bar,.lower{border-color:var(--line)}.card strong{font-size:23px}.sw .tone{font-weight:500}
 .start-head h2{font-size:clamp(42px,7.4vw,96px);letter-spacing:-.062em;line-height:.95;text-wrap:balance;padding-bottom:.3em;border-bottom:1px solid var(--ink)}.start-top{border-color:transparent}.start-head p{margin-top:20px}
 </style>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="3b6162e0-f244-4a9e-94c4-9623dac773ef" data-domains="jeronimov.org,www.jeronimov.org,jeronimovis.github.io" data-exclude-search="true" data-exclude-hash="true"></script>
 </head>
 <body lang="en">
 
@@ -3468,7 +3469,7 @@ function give(blob, name){ const a = document.createElement("a"); a.href = URL.c
 ED.addEventListener("click", async e => {
   if (e.target === ED) { ED.close(); return; } const b = e.target.closest("[data-x]"); if (!b) return; const k = b.dataset.x;
   if (k === "close") ED.close();
-  if (k === "zip") { b.disabled = true; b.textContent = tr(pending.size ? "Saving the pictures…" : "Making the zip…"); try { await Promise.allSettled([...pending]); await smallOnes(site); const z = await makeZip(filesOf(site)); give(z, zipName()); dirty = false; drawExport(z); } catch(x) { say(tr("The zip couldn’t be made: {x}", {x:x.message})); drawExport(); } }
+  if (k === "zip") { b.disabled = true; b.textContent = tr(pending.size ? "Saving the pictures…" : "Making the zip…"); try { await Promise.allSettled([...pending]); await smallOnes(site); const z = await makeZip(filesOf(site)); give(z, zipName()); window.umami?.track('htmlayer-export'); dirty = false; drawExport(z); } catch(x) { say(tr("The zip couldn’t be made: {x}", {x:x.message})); drawExport(); } }
   if (k === "template") { ED.innerHTML = '<h2 id="expT">Save as a template</h2><button class="ico x" data-x="close" aria-label="Close">' + icon(I.x) + '</button><p class="soft" style="margin-top:8px">Makes a small file with this site inside. Put it in a folder called “templates”, next to the creator, and write its name in templates/list.js.</p><div class="f"><div class="l"><label for="t-name">Name</label></div><input type="text" id="t-name" value="' + esc(plain(site.name)) + '"></div><div class="f"><div class="l"><label for="t-cat">Category</label></div><select id="t-cat">' + SiteCreator.categories.map(c => '<option value="' + c.id + '">' + esc(c.name) + "</option>").join("") + '</select></div><div class="end"><button class="btn" data-x="save-t">Download the template</button><button class="lnk under" data-x="list-t">Download list.js</button></div>'; localize(ED); }
   if (k === "save-t") give(new Blob([await templateFile(site, $("t-name").value, $("t-cat").value)], {type:"text/javascript"}), (slug($("t-name").value) || "template") + ".js");
   if (k === "list-t") give(new Blob(["// " + tr("Write here the name of every file in this folder that has a template") + "\nSiteCreator.files([\n  " + JSON.stringify((slug($("t-name").value) || "template") + ".js") + "\n]);\n"], {type:"text/javascript"}), "list.js");
