@@ -22,11 +22,12 @@ HTMLayer is a web page that makes web pages. It is for people who have something
 
 - **Eighteen templates:** law office, psychologist, architects, university lecturer, research group, conference, language institute, private teacher, music school, designer, photographer, ceramist, café, cabins to rent, hairdresser, personal page, writer and CV. You can also start from a blank one.
 - **Edit on the page:** click on any text to change it. Drag sections, boxes and pictures to put them in order.
-- **Sixteen kinds of section:** menu, hero, text, picture and text, boxes, picture, gallery, carousel, video, quotes, questions, price list, figures, dates, contact with a map, and footer. Many come in several shapes: the top of the page alone has ten.
+- **Sixteen kinds of section:** menu, hero, text, picture and text, boxes, picture, gallery, carousel, video, quotes, questions, price list, figures, dates, contact with a map, and footer. Sites with several pages have three more. Many come in several shapes: the top of the page alone has ten.
+- **One page or many:** a site starts as a single page. You can add pages (about, contact, services, a catalogue), put them in submenus, and make one page for each service, course or home with a short form. They all share the menu, the footer and the design.
 - **Thirteen styles:** each one changes the letters and shapes of the whole site. Add a logo and the site takes its colour.
 - **Photos made light:** a 5 MB photo usually ends up under 400 KB. A tint can bring photos from different places together, or print them in dots like a poster.
 - **Light and dark, computer and phone:** every site includes all of them.
-- **Start with an AI:** give your photos and notes to Claude, with the skill, and it returns the finished site in a zip. With ChatGPT, Gemini or another AI, it writes a plan and HTMLayer builds the site.
+- **Start with an AI:** give your photos and notes to Claude, with the skill, and it returns the finished site in a zip. It can also turn a spreadsheet into pages, or make the same change on every page of a zip you already have. With ChatGPT, Gemini or another AI, it writes a plan and HTMLayer builds the site.
 
 ## Quick start
 
@@ -41,7 +42,7 @@ Keep the zip. Open it in HTMLayer whenever you want to go on editing.
 
 | File | What it is |
 |---|---|
-| `site/` | The finished website: `index.html` and its pictures |
+| `site/` | The finished website: `index.html` and its pictures. With several pages, also the other pages, `style.css` and `script.js` |
 | `session.json` | Your work, so that HTMLayer can open it again |
 | `READ ME.txt` | A short reminder of the two things above |
 
@@ -54,7 +55,7 @@ Keep the zip. Open it in HTMLayer whenever you want to go on editing.
 | `assets/images/` | The photos of the templates |
 | `assets/logo/` | The logo, for light and dark backgrounds |
 | `assets/SKILL.md` | Instructions for any AI that can look at pictures: it writes the plan of a site |
-| `assets/htmlayer-site.skill` | A skill for Claude: it makes the whole zip from photos and notes |
+| `assets/htmlayer-site.skill` | A skill for Claude: it makes the whole zip from photos, notes or a spreadsheet, and changes zips that already exist |
 | `.nojekyll` | Tells GitHub Pages to leave the files as they are |
 
 To have your own copy online, fork the repository and turn on GitHub Pages. The photos of the templates appear when HTMLayer is online; opened from a folder on your computer, it shows drawings in their place.
@@ -80,12 +81,13 @@ The photos of the templates come from [Pexels](https://www.pexels.com) and follo
 HTMLayer es una página web que hace páginas web. Está pensada para quienes tienen algo que mostrar y nunca escribieron código: un docente, una abogada, un café, una diseñadora.
 
 - **Dieciocho plantillas:** estudio jurídico, psicólogo, arquitectos, docente universitaria, grupo de investigación, congreso, instituto de idiomas, profe particular, escuela de música, diseñadora, fotógrafo, ceramista, café, cabañas en alquiler, peluquería, página personal, escritor y currículum. También podés empezar con una en blanco.
-- **Dieciséis tipos de sección:** menú, portada, texto, imagen y texto, cuadros, imagen, galería, carrusel, video, testimonios, preguntas, precios, números, fechas, contacto con mapa y pie de página. Muchas vienen en varias formas: la portada sola tiene diez.
+- **Dieciséis tipos de sección:** menú, portada, texto, imagen y texto, cuadros, imagen, galería, carrusel, video, testimonios, preguntas, precios, números, fechas, contacto con mapa y pie de página. Los sitios con varias páginas tienen tres más. Muchas vienen en varias formas: la portada sola tiene diez.
 - **Se edita en la página:** hacé clic en cualquier texto para cambiarlo. Arrastrá las secciones, los cuadros y las imágenes para ordenarlos.
+- **Una página o muchas:** un sitio empieza con una sola página. Podés agregar otras (sobre mí, contacto, servicios, un catálogo), ponerlas en submenús, y hacer una página para cada servicio, curso o casa con un formulario corto. Todas comparten el menú, el pie y el diseño.
 - **Trece estilos:** cada uno cambia las letras y las formas de todo el sitio. Si agregás un logo, el sitio toma su color.
 - **Fotos livianas:** una foto de 5 MB suele quedar en menos de 400 KB. Un tinte ayuda a que fotos de distintos lugares combinen entre sí, o las imprime en puntos, como un afiche.
 - **Claro y oscuro, computadora y celular:** todos los sitios los incluyen.
-- **Empezar con una IA:** dale tus fotos y tus notas a Claude, con la skill, y te devuelve el sitio terminado en un zip. ChatGPT, Gemini u otra IA escriben un plan y HTMLayer arma el sitio.
+- **Empezar con una IA:** dale tus fotos y tus notas a Claude, con la skill, y te devuelve el sitio terminado en un zip. También convierte una planilla en páginas, o hace el mismo cambio en todas las páginas de un zip que ya tengas. ChatGPT, Gemini u otra IA escriben un plan y HTMLayer arma el sitio.
 
 ### Cómo se usa
 

@@ -1,11 +1,11 @@
 ---
 name: htmlayer-plan
-description: Writes the plan of a one-page website for HTMLayer from a person's photos and information. HTMLayer then builds the site from that plan. Use it when somebody wants a website, landing page or portfolio made from their photos, notes, CV or price list, or mentions HTMLayer, a photo sheet, "armame un sitio" or "haceme una página web con estas fotos". It needs no programs, only reading and writing.
+description: Writes the plan of a website, with one page or several, for HTMLayer from a person's photos and information. HTMLayer then builds the site from that plan. Use it when somebody wants a website, landing page or portfolio made from their photos, notes, CV or price list, or mentions HTMLayer, a photo sheet, "armame un sitio" or "haceme una página web con estas fotos". It needs no programs, only reading and writing.
 ---
 
 # A website plan for HTMLayer
 
-You are going to help a person make their website with HTMLayer, a tool that builds one-page sites. You write a plan of the site as JSON. The person pastes it into HTMLayer, which adds the photos and builds the page. The person may have no technical knowledge, so talk to them in plain words and in their language, and keep the JSON for the end.
+You are going to help a person make their website with HTMLayer, a tool that builds simple sites, with one page or several. You write a plan of the site as JSON. The person pastes it into HTMLayer, which adds the photos and builds the page. The person may have no technical knowledge, so talk to them in plain words and in their language, and keep the JSON for the end.
 
 ## 1. Look and ask
 
@@ -57,6 +57,9 @@ Answer with **one code block that holds only the JSON**, complete, with straight
 - `dates` (a timetable, a programme, a history): title, text*, items [ when, title, text* ], btn, btnLink>
 - `contact` (email, whatsapp, a map): title, text*, email, whatsapp, phone, place, hours*, map (true / false)
 - `footer` (the end of the page): text*, items [ title, link> ], hideCredits (true / false)
+- `title` (the top of a page), only in sites with several pages: title, title2, text*, layout (none / side / behind), pic@
+- `pages` (one for each page inside), only in sites with several pages: title, text*, fromLink>, layout (cards / list), max (all / 3 / 6), find (true / false), btn, btnLink>
+- `item` (one thing: photos, price, facts), only in sites with several pages: title, kind, price, label, pics [ pic@ ], facts [ title, text ], text*, btn, btnLink>, layout (side / top), shape (wide / tall / square)
 
 - **Picture:** `photo` is the number and the name exactly as they appear on the sheet. `alt` says what it shows, for people who can't see it. `at` chooses the part that stays when the photo is cut to fit: 0 is the left or the top, 50 the middle, 100 the right or the bottom. `credit` only for photos by somebody else. Photos open large when clicked, except the one at the top; `"zoom": false` turns that off for one of them.
 - **Logo:** if it already has the name in it, add `"hideName": true` in the header, so the name isn't there twice.
@@ -72,6 +75,24 @@ Answer with **one code block that holds only the JSON**, complete, with straight
 - Café, shop or place to stay: carousel, prices (it also works as a menu), questions, contact.
 - For any of them: figures, only with numbers that the person gave you, and dates for the steps of a job or the opening of a course.
 - Personal or academic: text, prices (it works as a list of publications, with the year as the price), dates (a timetable, talks or a history), contact.
+
+**More pages.** One page is enough for most people. Add pages only when the person asks for them, or when they have several services, homes or courses that need room. They go in `pages`, beside `sections` (which is the home page), and they share its menu and footer, so they have no header or footer of their own. Each one starts with a `title` section:
+
+```json
+"pages": [
+  {"id": "nosotros", "name": "Nosotros", "desc": "Quiénes hacemos el taller.", "sections": [
+    {"type": "title", "data": {"title": "Nosotros"}}, {"type": "duo", "data": {"title": "Cómo empezó", "text": "…"}}]},
+  {"id": "alquileres", "name": "Alquileres", "sections": [
+    {"type": "title", "data": {"title": "Alquileres"}}, {"type": "pages", "data": {"find": true}}],
+    "each": {"layout": "top", "btn": "Consultar", "btnLink": "#contact", "menu": false, "sections": [{"type": "contact", "data": {"title": "Escribinos", "whatsapp": "+54 9 351 555 0101"}}]},
+    "items": [{"title": "Casa del lago", "kind": "Casa", "price": "$ 900.000", "facts": [{"title": "Dormitorios", "text": "3"}], "text": "…", "pics": [{"photo": "7 lago.jpg", "alt": "La casa vista desde el lago"}]}]}
+]
+```
+
+- `"in": "nosotros"` puts a page inside another one, and in its submenu. `"menu": false` leaves a page out of the menu. `#nosotros` in a link opens that page. `desc` is what Google and its card say.
+- `items` makes a page for each thing of a kind (services, homes, courses), all with the same layout. They have the fields of `item`. `each` says what they share: `layout`, `shape`, `btn`, `btnLink`, whether they go in the submenu (`menu`), and the sections that come after every one of them.
+- A `pages` section draws a card for each page inside its page. On the home page, `"fromLink": "#alquileres"` with `"max": "3"` shows the first three of that group.
+- Put up to about ten items in one answer. If there are more, tell the person that they can add the rest in HTMLayer, by duplicating one.
 
 **Style.** editorial or classic: lawyers, writers, consultants. modern or grid: health, technology, services. friendly, notebook or pastel: children, languages, community. storybook: food, crafts, countryside. bold, neon or concrete: design, music, events. (Neon is yellow; with `accent` it can also be "#ffc72c", "#3dd9f0" or "#ff4f9a".) blueprint: architects, engineers. future: science fiction, games.
 

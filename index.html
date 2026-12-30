@@ -43,7 +43,8 @@ aside{flex:none;width:352px;display:flex;flex-direction:column;min-height:0;bord
 #rows li{position:relative;display:flex;align-items:center;border-bottom:1px solid var(--line);cursor:grab}#rows li.on{background:var(--pick)}#rows li.off{opacity:.55}#rows li.pinned{cursor:default}#rows li.gone{opacity:.35}
 #rows .grip{width:26px;height:20px;margin-left:8px;flex:none;color:var(--soft)}#rows .name{flex:1;min-width:0;height:42px;padding:0 6px;border:0;background:none;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rows .on .name{font-weight:600}#rows .name small{color:var(--soft);font-size:14px;font-weight:400;margin-left:6px}
 #rows .ico{height:42px;width:38px}#rows .before::before,#rows .after::after{content:"";position:absolute;left:0;right:0;height:3px;background:var(--accent);z-index:2}#rows .before::before{top:-2px}#rows .after::after{bottom:-2px}
-.addrow{padding:10px 16px;flex:none}.addrow button{width:100%;min-height:44px;border:1px dashed var(--soft);border-radius:var(--r);background:none;color:var(--accent);font-weight:600}.addrow button:hover{border-style:solid}
+.addrow{padding:10px 16px;flex:none}.addrow button{width:100%;min-height:44px;border:1px dashed var(--soft);border-radius:var(--r);background:none;color:var(--accent);font-weight:600}.addrow button:hover{border-style:solid}#addrow #addPage{width:auto;min-height:36px;margin:6px 0 -4px;padding:0;border:0;color:var(--soft);font-weight:400}#addrow #addPage:hover{color:var(--ink)}
+#where{padding:10px 16px;border-bottom:1px solid var(--line)}#rows .sub1{padding-left:18px}#rows .sub2{padding-left:36px}#rows .sub3{padding-left:54px}#rows .into{outline:3px solid var(--accent);outline-offset:-3px}#rows .count{color:var(--soft);font-size:14px;margin-right:4px}.shared{margin:10px 0 0;padding:9px 12px;border-radius:var(--r);background:var(--pick);font-size:14px}.shared .lnk{min-height:30px;padding:0}.kids{list-style:none;padding:0;border-bottom:1px solid var(--line)}.kids li{display:flex;align-items:center;border-top:1px solid var(--line)}.kids .name{flex:1;min-width:0;min-height:42px;padding:0;border:0;background:none;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kids .name:hover{text-decoration:underline;text-underline-offset:.35em}.kids .ico{height:42px;width:36px}.hint{margin-top:6px;color:var(--soft);font-size:14px}.addr{display:flex;align-items:center;gap:6px}.addr span{color:var(--soft)}
 .head{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:44px}.head h2{font-size:22px}
 .kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.kinds button{display:grid;grid-template-columns:24px 1fr;gap:0 9px;align-items:center;min-height:62px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);text-align:left;cursor:grab}.kinds button:hover{border-color:var(--ink)}.kinds svg{grid-row:1/3;color:var(--accent)}.kinds b{font-weight:600;align-self:end;line-height:1.2}.kinds span{font-size:13px;color:var(--soft);line-height:1.25;align-self:start}
 
@@ -117,9 +118,9 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent)}
 
 <div class="main">
   <aside aria-label="Sections and design">
-    <div class="tabs" role="tablist"><button role="tab" data-tab="sections" aria-selected="true">Sections</button><button role="tab" data-tab="design" aria-selected="false">Design</button></div>
-    <div class="upper" id="upper"><ul id="rows"></ul></div>
-    <div class="addrow" id="addrow"><button id="add" aria-expanded="false">+ Add a section</button></div>
+    <div class="tabs" role="tablist"><button role="tab" data-tab="sections" aria-selected="true">Sections</button><button role="tab" data-tab="pages" aria-selected="false" hidden>Pages</button><button role="tab" data-tab="design" aria-selected="false">Design</button></div>
+    <div class="upper" id="upper"><div id="where" hidden></div><ul id="rows"></ul></div>
+    <div class="addrow" id="addrow"><button id="add" aria-expanded="false">+ Add a section</button><button class="lnk under small" id="addPage">Add a page</button></div>
     <div class="lower" id="panel"></div>
   </aside>
   <main id="stage" aria-label="Your page"><iframe id="frame" title="Your page"></iframe></main>
@@ -153,6 +154,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent)}
      SiteCreator.style({...})      a new look (fonts, corners, paper)
      SiteCreator.category(id, name)
      SiteCreator.template({...})   a ready-made site
+     SiteCreator.page({...})       a format for "Add a page" (Part 4b)
 
    Templates can also live outside this page, in a folder called "templates":
      templates/list.js             SiteCreator.files(["bakery.js", "band.js"])
@@ -160,9 +162,10 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent)}
    "Save as a template" in the Export box writes one of those files for you.
    ===================================================================== */
 const SiteCreator = {
-  blocks:{}, styles:{}, categories:[], templates:[],
+  blocks:{}, styles:{}, categories:[], templates:[], formats:[],
   block(b){ this.blocks[b.id] = b; },
   style(s){ this.styles[s.id] = s; },
+  page(p){ this.formats = this.formats.filter(x => x.id !== p.id).concat(p); },
   category(id, name){ if (!this.categories.some(c => c.id === id)) this.categories.push({id, name}); },
   template(t){ this.templates = this.templates.filter(x => x.id !== t.id).concat(t); if (this.onTemplate) this.onTemplate(); },
   files(list){ list.forEach(f => { const s = document.createElement("script"); s.src = "templates/" + f; document.head.append(s); }); }
@@ -174,6 +177,7 @@ const F = {
   area:(k, label, o) => ({kind:"area", k, label, ...o}),
   pic:(k, label, o) => ({kind:"pic", k, label, ...o}),
   link:(k, label, o) => ({kind:"link", k, label, ...o}),
+  from:(k, label, o) => ({kind:"from", k, label, ...o}),                               // which group of pages
   check:(k, label, o) => ({kind:"check", k, label, ...o}),
   choice:(k, label, options, o) => ({kind:"choice", k, label, options, ...o}),        // options: [[value, name], …]
   items:(k, label, one, fields, make, o) => ({kind:"items", k, label, one, fields, make, ...o}),
@@ -196,19 +200,19 @@ function address(v){
 }
 // A file that sits next to the page: cv.pdf, docs/menu.pdf
 const isFile = v => /^[\w./-]+\.(html?|pdf|zip|docx?|mp3)$/i.test(v) && !/^[\w-]+(\.[\w-]+)+\//.test(v);
-// **bold**, *italic* and [words](address). "anchors" are the sections of the page, for links like [Prices](#prices).
+// **bold**, *italic* and [words](address). "links" says where [Prices](#prices) goes: a section of this page, or another page.
 // The opening tags wait in a list while the asterisks are read, because an address can have asterisks too
-function inline(s, anchors){
-  const tags = [], to = u => u[0] === "#" ? (Object.values(anchors || {}).includes(u.slice(1)) ? u : "") : isFile(u) ? u : address(u);
+function inline(s, links){
+  const tags = [], to = u => u[0] === "#" ? (links || {})[u.slice(1)] || "" : isFile(u) ? u : address(u);
   return esc(s).replace(/\u0001/g, "")
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (all, w, u) => { const a = to(u.replace(/&amp;/g, "&")); return a ? "\u0001" + (tags.push('<a href="' + esc(a) + '">') - 1) + "\u0001" + w + "</a>" : w; })
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*\s][^*]*)\*/g, "<em>$1</em>").replace(/\n/g, "<br>").replace(/\u0001(\d+)\u0001/g, (all, i) => tags[i]);
 }
 // Paragraphs are separated by an empty line. Lines that begin with "- " make a list
-function paragraphs(s, anchors){
+function paragraphs(s, links){
   return String(s || "").trim().split(/\n\s*\n/).map(p => {
     const L = p.split("\n");
-    return L.every(l => /^\s*[-•]\s+/.test(l)) ? "<ul>" + L.map(l => "<li>" + inline(l.replace(/^\s*[-•]\s+/, ""), anchors) + "</li>").join("") + "</ul>" : "<p>" + inline(p, anchors) + "</p>";
+    return L.every(l => /^\s*[-•]\s+/.test(l)) ? "<ul>" + L.map(l => "<li>" + inline(l.replace(/^\s*[-•]\s+/, ""), links) + "</li>").join("") + "</ul>" : "<p>" + inline(p, links) + "</p>";
   }).join("");
 }
 
@@ -787,8 +791,9 @@ SiteCreator.block({
   fields:[F.pic("logo", "Logo", {logo:true}), F.pic("logoDark", "Dark mode logo", {logo:true, extra:"Add a dark mode logo (optional)", when:(d, site) => d.logo && (d.logoDark || bothModes(site))}), F.check("hideName", "Hide the name beside the logo", {when:d => d.logo}), ...F.button()],
   start:{},
   html:h => {
-    const nav = h.site.nav.map(n => '<a href="' + h.href("#" + n.id) + '">' + esc(n.label) + "</a>").join(""), name = h.d("hideName") && h.d("logo") ? "" : h.name("brand");
-    return '<div class="w"><a class="home" href="#top"' + (name ? "" : ' aria-label="' + esc(plain(h.site.name)) + '"') + ">" + logos(h) + name + "</a>" +
+    const a = n => '<a href="' + h.href("#" + n.id) + '"' + (n.here ? ' aria-current="page"' : "") + ">" + esc(n.label) + "</a>";
+    const nav = h.site.nav.map(n => n.kids && n.kids.length ? '<div class="has">' + a(n) + '<button class="unfold" type="button" aria-expanded="false" aria-label="' + esc(h.say("more") + ": " + n.label) + '"></button><div class="sub">' + n.kids.map(a).join("") + "</div></div>" : a(n)).join(""), name = h.d("hideName") && h.d("logo") ? "" : h.name("brand");
+    return '<div class="w"><a class="home" href="' + h.site.home + '"' + (name ? "" : ' aria-label="' + esc(plain(h.site.name)) + '"') + ">" + logos(h) + name + "</a>" +
       (nav || h.d("btn") ? '<button class="burger" type="button" aria-expanded="false" aria-label="' + h.say("menu") + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><nav>' + nav + h.button() + "</nav>" : "") + h.themeButton() + "</div>";
   },
   css:`.hd{padding-block:0;position:sticky;top:0;z-index:20}
@@ -804,6 +809,15 @@ SiteCreator.block({
 .mode{margin-right:-10px}.mode:hover,.burger:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
 [data-theme=light] .mode .sun,[data-theme=dark] .mode .moon{display:none}
 @media(max-width:820px){.burger{display:grid;order:3;margin-right:-10px}.mode{order:2;margin:0}.hd .w{flex-wrap:wrap;gap:0 4px}.hd nav{display:none;order:4;flex-basis:100%;flex-direction:column;align-items:stretch;gap:0;padding:4px 0 18px}.hd.open nav{display:flex}.hd nav a:not(.btn){padding:12px 0;font-size:18px;border-top:1px solid var(--line)}.hd nav .btn{margin-top:10px;text-align:center}}`,
+  // Only for sites with several pages: where you are, and the submenus
+  pagesCss:`.hd .w{padding-block:8px}.hd .brand{white-space:nowrap}.hd nav{flex-wrap:wrap;justify-content:flex-end;row-gap:0}.hd nav a[aria-current]:not(.btn){text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.4em}.has{position:relative;display:flex;align-items:center}.unfold{display:grid;place-items:center;width:30px;height:44px;margin-right:-8px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer}.unfold::before{content:"";width:7px;height:7px;margin-top:-4px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
+@media(min-width:821px){.sub{position:absolute;z-index:30;top:100%;left:-18px;display:none;min-width:230px;max-width:340px;max-height:72vh;overflow-y:auto;padding:8px 0;border:1px solid var(--line);border-radius:min(var(--r),14px);background:var(--bg);box-shadow:0 18px 40px -18px rgba(0,0,0,.45)}.sub.end{left:auto;right:-8px}.has.on .sub,.has:hover .sub{display:block}.hd nav .sub a:not(.btn){display:block;padding:10px 18px}}
+@media(max-width:820px){.hd .brand{white-space:normal}.has{flex-wrap:wrap;align-items:stretch}.hd nav .has>a:not(.btn){flex:1}.unfold{width:52px;height:auto;margin:0;border-top:1px solid var(--line)}.sub{display:none;flex-basis:100%;padding-left:18px}.has.on .sub{display:block}.has.on .unfold::before{margin-top:4px;transform:rotate(225deg)}.hd nav .sub a:not(.btn){display:block;font-size:17px}}`,
+  pagesJs:`(function(){function shut(x){[].forEach.call(document.querySelectorAll(".has.on"),function(h){if(h!==x){h.classList.remove("on");h.querySelector(".unfold").setAttribute("aria-expanded",false)}})}
+function side(h){var m=h.querySelector(".sub");m.classList.toggle("end",h.getBoundingClientRect().left+m.offsetWidth>document.documentElement.clientWidth-12)}
+document.addEventListener("click",function(e){var b=e.target.closest(".unfold"),h=b&&b.closest(".has");shut(h);if(h){b.setAttribute("aria-expanded",h.classList.toggle("on"));side(h)}});
+document.addEventListener("mouseover",function(e){var h=e.target.closest&&e.target.closest(".has");if(h)side(h)});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){var h=document.querySelector(".has.on");shut();if(h)h.querySelector(".unfold").focus()}})})();`,
   js:`document.addEventListener("click",function(e){var b=e.target.closest(".burger"),h=document.querySelector(".hd"),o;if(b){o=h.classList.toggle("open");b.setAttribute("aria-expanded",o)}else if(h&&e.target.closest(".hd nav a")){h.classList.remove("open");b=h.querySelector(".burger");if(b)b.setAttribute("aria-expanded",false)}});`
 });
 
@@ -1006,7 +1020,7 @@ SiteCreator.block({
     const place = plain(h.d("place")), map = h.d("map") && place, digits = v => plain(v).replace(/\D/g, "");
     return '<div class="w' + (map ? " mapped" : "") + '"><div>' + h.text("title", "h2") + h.area("text", "prose") + '<ul class="ways">' +
       row("email", '<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>', v => "mailto:" + plain(v)) +
-      row("whatsapp", '<path d="M4 20l1.4-4A8 8 0 1 1 8.300 18.900zM9 9c0 3.500 2.500 6 6 6"/>', v => "https://wa.me/" + digits(v)) +
+      row("whatsapp", '<path d="M4 20l1.4-4A8 8 0 1 1 8.300 18.900zM9 9c0 3.500 2.500 6 6 6"/>', v => "https://wa.me/" + digits(v) + (h.site.entry ? "?text=" + encodeURIComponent(h.site.entry) : "")) +
       row("phone", '<path d="M6 3h4l1 5-2.500 1.500a11 11 0 0 0 6 6L16 13l5 1v4c0 2-1 3-3 3C10 21 3 14 3 6c0-2 1-3 3-3z"/>', v => "tel:" + plain(v).replace(/[^\d+]/g, "")) +
       row("place", '<path d="M12 21s7-6.500 7-11.500a7 7 0 1 0-14 0C5 14.500 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z"/>', v => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(plain(v))) +
       row("hours", '<path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"/>') + "</ul></div>" +
@@ -1047,6 +1061,111 @@ function videoOf(link){
   }
   return null;
 }
+</script>
+
+<script>
+/* =====================================================================
+   PART 4b · BLOCKS AND FORMATS FOR SITES WITH SEVERAL PAGES
+   Three blocks that only make sense with more than one page (only:"pages"),
+   and the formats offered by "Add a page".
+
+   A new format is one entry, written like a template:
+     SiteCreator.page({id, name, about, icon, title, sections:[[type, what it says, background]]})
+   With each:{sections, look} and items:[…] it makes a group: one page for
+   each item, all with the same layout.
+   ===================================================================== */
+// "Home / Rentals / The lake house", on the pages that are inside another one
+const crumbs = h => h.site.crumbs.length ? '<nav class="crumbs" aria-label="' + h.say("crumbs") + '">' + h.site.crumbs.map(c => '<a href="' + h.href("#" + c.id) + '">' + esc(c.label) + "</a>").join("") + "</nav>" : "";
+const CRUMBS_CSS = `.crumbs{display:flex;flex-wrap:wrap;gap:2px 0;margin-bottom:18px;font-size:15px}.crumbs a{color:var(--muted);text-decoration:none;padding:4px 0}.crumbs a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:.3em}.crumbs a:not(:last-child)::after{content:"/";display:inline-block;margin:0 9px;opacity:.6}`;
+
+SiteCreator.block({
+  id:"title", name:"Page title", about:"The top of a page", opening:true, only:"pages", needs:["hero"],
+  icon:'<path d="M3 4h18v7H3zM6 7.500h8M3 15h18M3 19h12"/>',
+  fields:[F.text("title", "Heading"), F.text("title2", "Second part, in a softer tone"), F.area("text", "Text"), F.choice("layout", "Picture", [["none", "None"], ["side", "Beside the text"], ["behind", "Behind the text"]]), F.pic("pic", "Picture", {when:d => /side|behind/.test(d.layout)})],
+  start:{title:"The title of the page", text:"", layout:"none"},
+  html:h => { const L = h.pick("layout"), words = '<div class="words">' + crumbs(h) + h.twoTone("h1", "big") + h.area("text", "lead") + "</div>"; return L === "behind" ? h.pic("pic", "back") + '<div class="w">' + words + "</div>" : '<div class="w">' + words + (L === "side" ? h.pic("pic", "sh-wide") : "") + "</div>"; },
+  css:CRUMBS_CSS + `.s.b-title{padding-block:clamp(40px,5.500vw,76px) clamp(32px,4.500vw,60px)}.b-title .big{font-size:min(var(--big),clamp(38px,5.600vw,78px))}.b-title .lead{color:var(--muted)}.b-title.l-none .words{max-width:900px}
+.s.b-title.l-behind{--bg:#15161a;--ink:#fff;--muted:#fff;--accent:#fff;min-height:min(52vh,460px)}.s.b-title.l-behind.l-behind.l-behind+.s.s.s.s:not(.l-full){padding-top:clamp(48px,7vw,92px)}.s.b-title.b-title.b-title>.w.w::before{content:none}`
+});
+
+SiteCreator.block({
+  id:"pages", name:"Cards to other pages", about:"One for each page inside", only:"pages", needs:["boxes"],
+  icon:'<path d="M3 4h7v9H3zM13 4h8v9h-8zM3 17h7M13 17h6"/>',
+  fields:[F.text("title", "Heading"), F.area("text", "Text"), F.from("fromLink", "Which pages"), F.choice("layout", "Look", [["cards", "Cards"], ["list", "A list"]]), F.choice("max", "How many", [["all", "All"], ["3", "The first three"], ["6", "The first six"]]), F.check("find", "Search box and filters"), ...F.button()],
+  start:{title:"", text:"", fromLink:"", layout:"cards"},
+  html:h => {
+    const max = +h.pick("max") || 1e9, all = h.site.cards(h.d("fromLink")).slice(0, max), kinds = [...new Set(all.map(c => c.kind).filter(Boolean))], list = h.pick("layout") === "list", go = c => '<a href="' + c.href + '">' + inline(c.name) + "</a>";
+    if (!all.length) return '<div class="w">' + h.top() + (h.edit ? '<p class="nobody">' + tr("The cards of the pages inside this one will be here.") + "</p>" : "") + h.buttons() + "</div>";
+    const find = h.d("find") && all.length > 1 ? '<div class="sift"><input type="search" placeholder="' + h.say("find") + '" aria-label="' + h.say("find") + '">' + (kinds.length > 1 ? '<div class="chips"><button type="button" data-chip="" aria-pressed="true">' + h.say("all") + "</button>" + kinds.map(k => '<button type="button" data-chip="' + esc(k) + '" aria-pressed="false">' + esc(k) + "</button>").join("") + "</div>" : "") + "</div>" : "";
+    const data = c => (find ? ' data-kind="' + esc(c.kind) + '"' : "") + (h.edit ? ' data-goto="' + c.id + '"' : ""), price = c => c.price ? '<p class="price">' + inline(c.price) + "</p>" : "", flag = c => c.label ? '<span class="flag">' + esc(c.label) + "</span>" : "", words = c => c.text ? '<div class="prose"><p>' + esc(c.text) + "</p></div>" : "";
+    return '<div class="w">' + h.top() + find + (list ? '<div class="found rows">' + all.map(c => '<div class="row"' + data(c) + "><div><h3>" + go(c) + "</h3>" + words(c) + "</div>" + flag(c) + price(c) + "</div>").join("")
+      : '<div class="found grid n' + (all.length > 8 || all.length === 7 ? 3 : all.length > 4 ? all.length === 8 ? 4 : 3 : Math.max(2, all.length)) + '">' + all.map(c => '<div class="box"' + data(c) + ">" + h.show(c.pic, "sh-wide") + flag(c) + '<div class="in">' + (c.kind ? '<p class="kind">' + esc(c.kind) + "</p>" : "") + "<h3>" + go(c) + "</h3>" + price(c) + words(c) + "</div></div>").join("")) + "</div>" + (find ? '<p class="nobody" hidden>' + h.say("none") + "</p>" : "") + h.buttons() + "</div>";
+  },
+  css:`.kind{font-size:15px;color:var(--muted);margin-bottom:4px}.b-pages .price{margin:8px 0 0;font-family:var(--head);font-weight:var(--hw);font-size:20px;letter-spacing:var(--hs);text-align:left;justify-self:start}.flag{display:inline-block;padding:5px 12px;border-radius:var(--rb);background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;line-height:1.3}.b-pages .box>.flag{background:#15171a;color:#fff;position:absolute;top:12px;left:12px;z-index:1}.b-pages .btns{margin-top:32px}.nobody{color:var(--muted);padding:18px 0}
+.sift{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:28px}.sift input{flex:0 1 300px;min-width:0;height:48px;padding:0 16px;border:1px solid var(--ink);border-radius:min(var(--rb),26px);background:var(--bg);color:var(--ink);font:400 17px var(--body)}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:var(--rb);background:none;color:var(--ink);font:500 16px/1.2 var(--body);cursor:pointer}.chips button:hover{border-color:var(--ink)}.chips [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 24px;align-items:center;padding:20px 0;border-top:1px solid var(--line)}.row:last-child{border-bottom:1px solid var(--line)}.row .prose{color:var(--muted);margin-top:4px}.row h3 a{color:inherit;text-decoration:none}.row h3 a::after{content:"";position:absolute;inset:0}.row:hover h3 a{text-decoration:underline;text-underline-offset:.25em}.row .price{margin:0}.found [hidden]{display:none}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.row .flag{justify-self:start}.sift input{flex-basis:100%}}`,
+  js:`function sift(s){var q=s.querySelector(".sift input").value,k=s.querySelector(".chips [aria-pressed=true]"),n=0,flat=function(x){return x.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase()},w=flat(q).split(/\\s+/).filter(Boolean);k=k?k.dataset.chip:"";[].forEach.call(s.querySelectorAll(".found>*"),function(c){var t=flat(c.textContent),ok=(!k||c.dataset.kind===k)&&w.every(function(x){return t.indexOf(x)>-1});c.hidden=!ok;if(ok){n++;c.classList.remove("wait")}});s.querySelector(".nobody").hidden=n>0}
+document.addEventListener("input",function(e){var s=e.target.closest(".b-pages");if(s&&e.target.matches(".sift input"))sift(s)});
+document.addEventListener("click",function(e){var b=e.target.closest(".chips button");if(!b)return;[].forEach.call(b.parentNode.children,function(x){x.setAttribute("aria-pressed",x===b)});sift(b.closest(".b-pages"))});`
+});
+
+SiteCreator.block({
+  id:"item", name:"Details", about:"One thing: photos, price, facts", only:"pages", needs:["hero"],
+  icon:'<path d="M3 4h9v9H3zM15 5h6M15 9h6M3 17h18M3 21h12"/>',
+  // "common" fields are the same on all the pages of a group
+  fields:[F.text("title", "Name"), F.text("kind", "Type, for the filters", {ph:"House, course, area…"}), F.text("price", "Price"), F.text("label", "Label on the photo", {ph:"New, rented, full…"}), F.items("pics", "Pictures", "picture", [F.pic("pic", "Picture", {zoom:true})], {}, {pics:"pic"}), F.items("facts", "Facts", "fact", [F.text("title", "What"), F.text("text", "How much, or which")], {title:"Bedrooms", text:"3"}), F.area("text", "Text", {rows:6}),
+    F.text("btn", "Button", {common:true}), F.link("btnLink", "The button opens", {common:true}), F.choice("layout", "Pictures", [["side", "Beside the text"], ["top", "Above the text"]], {common:true}), F.choice("shape", "Shape", SHAPES.slice(0, 3), {common:true})],
+  start:{title:"A name", text:"What a visitor would like to know.", layout:"side", shape:"wide", pics:[{pic:{art:"room"}}], facts:[]},
+  html:h => {
+    const tag = h.site.entry ? "h1" : "h2", n = h.count("pics"), pics = n ? '<div class="pics">' + h.items("pics", "figure", "shot", (x, i) => x.pic("pic", i ? "sh-square" : "sh-" + h.pick("shape"))) + "</div>" : "", cost = h.text("price", "p", "price"), flag = h.text("label", "span", "flag");
+    const head = crumbs(h) + h.text("kind", "p", "kicker") + h.text("title", tag, "big") + (cost || flag ? '<div class="cost">' + cost + flag + "</div>" : ""), facts = h.count("facts") ? '<div class="facts">' + h.items("facts", "div", "fact", x => x.text("title", "span") + x.text("text", "strong")) + "</div>" : "", words = h.area("text", "prose") + h.buttons();
+    return h.pick("layout") === "top" ? '<div class="w"><div class="first">' + head + "</div>" + pics + '<div class="rest">' + (facts || "") + "<div>" + words + "</div></div></div>" : '<div class="w' + (n ? "" : " bare") + '">' + pics + '<div class="about">' + head + facts + words + "</div></div>";
+  },
+  css:`.s.b-item{padding-top:clamp(36px,5vw,68px)}.s.b-item.b-item.b-item>.w.w::before{content:none}.b-item .big{font-size:min(var(--big),clamp(32px,4.200vw,58px))}.b-item .kicker{margin-bottom:10px}.cost{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:16px}.b-item .price{margin:0;font-family:var(--head);font-weight:var(--hw);letter-spacing:var(--hs);font-size:clamp(22px,2.200vw,28px);text-align:left}.flag{display:inline-block;padding:5px 12px;border-radius:var(--rb);background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;line-height:1.3}
+.b-item .shot{margin:0;min-width:0}.pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-content:start}.pics .shot:first-child{grid-column:1/-1}.b-item.l-side .w{display:grid;grid-template-columns:minmax(0,1.150fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}.b-item.l-side .bare{grid-template-columns:minmax(0,860px)}.b-item.l-side .pic{max-width:none;justify-self:stretch}
+.facts{margin-top:24px;border-top:1px solid var(--line)}.fact{display:flex;justify-content:space-between;gap:20px;padding:11px 0;border-bottom:1px solid var(--line)}.fact span{color:var(--muted)}.fact strong{text-align:right}.b-item .prose{margin-top:24px}
+.b-item.l-top .first{max-width:900px;margin-bottom:clamp(24px,3.500vw,44px)}@media(min-width:761px){.b-item.l-top .pics{grid-template-columns:repeat(4,minmax(0,1fr))}.b-item.l-top .pics .shot:first-child{grid-column:span 2;grid-row:span 2}.b-item.l-top .pics .shot:first-child:last-child{grid-column:1/-1;grid-row:auto}.b-item.l-top .pics .shot:only-child .pic{aspect-ratio:21/9}.b-item.l-top .pics .shot:nth-child(2):last-child{grid-column:span 2}.b-item.l-top .pics .shot:nth-child(2):nth-last-child(2),.b-item.l-top .pics .shot:nth-child(3):last-child,.b-item.l-top .pics .shot:nth-child(4):last-child{grid-column:span 2}.b-item.l-top .pics .shot:nth-child(2):nth-last-child(2) .pic,.b-item.l-top .pics .shot:nth-child(3):last-child .pic,.b-item.l-top .pics .shot:nth-child(4):last-child .pic{aspect-ratio:2.030/1}.b-item.l-top .pics .shot:first-child:not(:last-child) .pic{aspect-ratio:auto;height:100%;min-height:100%}.b-item.l-top .rest{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.700fr);gap:20px clamp(28px,5vw,72px)}.b-item.l-top .rest>:only-child{grid-column:1/-1;max-width:760px}}
+@media(max-width:760px){.b-item.l-side .w{grid-template-columns:minmax(0,1fr)}}`
+});
+
+SiteCreator.translate("es", {
+  "Pages":"Páginas", "Page":"Página", "Add a page":"Agregar una página", "+ Add a page":"+ Agregar una página", "A page inside {x}":"Una página adentro de {x}", "It has the same menu, footer and design as the rest.":"Tiene el mismo menú, pie y diseño que las demás.", "To make one like a page you already have, choose it in the list and use Duplicate.":"Para hacer una igual a otra que ya tenés, elegila en la lista y usá Duplicar.",
+  "Home":"Inicio", "The first page, where people arrive. Its sections are in the Sections tab.":"La primera página, donde llega la gente. Sus secciones están en la pestaña Secciones.", "The pages below share its menu and its footer.":"Las páginas de abajo comparten su menú y su pie.",
+  "Edit its sections":"Editar sus secciones", "It is one of the pages of “{x}”.":"Es una de las páginas de “{x}”.", "See the group":"Ver el grupo", "Inside of":"Adentro de", "In the menu":"En el menú", "Its pages too, in a submenu":"Sus páginas también, en un submenú",
+  "One line about it":"Una línea que la describa", "Google shows it, and so does the card of the page.":"La muestran Google y la tarjeta de la página.", "Its address":"Su dirección", "Pages inside it":"Páginas que tiene adentro", "Add another one like this":"Agregar otra como esta", "Add another one":"Agregar otra", "Add a page inside it":"Agregar una página adentro", "Add a page inside this one":"Agregar una página adentro de esta", "New one":"Nueva",
+  "“{x}” and the {n} pages inside it were deleted.":"Se borraron “{x}” y las {n} páginas que tenía adentro.", "Page deleted: {x}.":"Página borrada: {x}.", "“{x}” has its own page now. Here there is a short version.":"“{x}” ya tiene su propia página. Acá quedó una versión corta.", "“{x}” in the menu opens this page now. The section is still on the home page.":"Ahora “{x}”, en el menú, abre esta página. La sección sigue en el inicio.", "See the page":"Ver la página", "Read more":"Leer más", "Give it its own page":"Darle su propia página",
+  "on all of them":"en todas", "Order of the menu":"Orden del menú", "The menu is getting long. A page can go inside another one, and then it is in a submenu.":"El menú está quedando largo. Una página puede ir adentro de otra, y así queda en un submenú.", "It is the same on all the pages.":"Es igual en todas las páginas.", "This section is on all the pages of “{x}”.":"Esta sección está en todas las páginas de “{x}”.", "The button and the look of the pictures are the same on all the pages of “{x}”.":"El botón y la disposición de las imágenes son iguales en todas las páginas de “{x}”.",
+  "This section is in {n} places, and what you change here changes in all of them.":"Esta sección está en {n} lugares, y lo que cambies acá cambia en todos.", "Make this one independent":"Separar esta de las demás",
+  "On this page":"En esta página", "On the home page":"En el inicio", "Which pages":"Qué páginas", "All the pages of the menu":"Todas las del primer nivel", "The ones inside this page":"Las que están adentro de esta", "The ones inside {x}":"Las que están adentro de {x}", "All the pages of the site":"Todas las páginas del sitio",
+  "{n} pages.":"{n} páginas.", "The zip is {x}.":"El zip pesa {x}.",
+  "Page title":"Título de la página", "The top of a page":"Lo primero de una página", "The title of the page":"El título de la página", "Cards to other pages":"Tarjetas a otras páginas", "One for each page inside":"Una por cada página de adentro", "A list":"Una lista", "How many":"Cuántas", "The first three":"Las primeras tres", "The first six":"Las primeras seis", "Search box and filters":"Buscador y filtros", "The cards of the pages inside this one will be here.":"Acá van a estar las tarjetas de las páginas que pongas adentro de esta.",
+  "One thing: photos, price, facts":"Una cosa: fotos, precio, datos", "Type, for the filters":"Tipo, para los filtros", "House, course, area…":"Casa, curso, área…", "Label on the photo":"Etiqueta sobre la foto", "New, rented, full…":"Nuevo, alquilada, completo…", "Facts":"Datos", "fact":"un dato", "What":"Qué", "How much, or which":"Cuánto, o cuál", "Bedrooms":"Dormitorios", "Above the text":"Arriba del texto", "A name":"Un nombre", "What a visitor would like to know.":"Lo que le gustaría saber a quien visita la página.",
+  "Who you are and your story":"Quién sos y tu historia", "One sentence that says who is behind this.":"Una frase que diga quién está detrás de esto.", "How it started":"Cómo empezó", "Tell the story here, in the words you would use with somebody who has just sat down in front of you.":"Contá la historia acá, con las palabras que usarías con alguien que se acaba de sentar enfrente tuyo.", "Step by step":"Paso a paso", "The year":"El año", "What happened":"Qué pasó", "One or two sentences.":"Una o dos oraciones.", "And after that":"Y después de eso",
+  "How to reach you, with a photo":"Cómo encontrarte, con una foto", "When you answer, and how long it takes.":"Cuándo contestás, y cuánto demorás.", "Before you write":"Antes de escribir", "A page for each one, all alike":"Una página para cada uno, todas iguales", "One sentence about what you do.":"Una frase sobre lo que hacés.",
+  "Catalogue":"Catálogo", "Homes, courses or products, with filters":"Casas, cursos o productos, con filtros", "One sentence about what is here.":"Una frase sobre lo que hay acá.", "Ask about it":"Consultar", "First one":"El primero", "Second one":"El segundo", "One type":"Un tipo", "Another type":"Otro tipo", "Available from":"Disponible desde",
+  "Cover for a group":"Entrada de un grupo", "Cards to the pages you put inside":"Tarjetas a las páginas que pongas adentro", "New area":"Área nueva", "One sentence that says what is inside.":"Una frase que diga qué hay adentro.", "Blank":"En blanco", "Only a title":"Solo un título", "New page":"Página nueva"
+});
+
+SiteCreator.page({id:"about", name:"About", about:"Who you are and your story", title:"About", icon:'<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 4-7 8-7s8 2 8 7"/>', sections:[
+  ["title", {title:"About", text:"One sentence that says who is behind this."}],
+  ["duo", {pic:{art:"room"}, title:"How it started", text:"Tell the story here, in the words you would use with somebody who has just sat down in front of you.", layout:"right", shape:"tall"}],
+  ["dates", {title:"Step by step", text:"", items:[{when:"The year", title:"What happened", text:"One or two sentences."}, {when:"The year", title:"And after that", text:"One or two sentences."}]}, "soft"],
+  ["contact", {title:"Get in touch", text:"Say how people can reach you.", email:"hello@example.com"}]]});
+SiteCreator.page({id:"contact", name:"Contact", about:"How to reach you, with a photo", title:"Contact", icon:SiteCreator.blocks.contact.icon, sections:[
+  ["title", {title:"Contact", text:"When you answer, and how long it takes.", layout:"side", pic:{art:"city"}}],
+  ["contact", {title:"Get in touch", text:"Say how people can reach you.", email:"hello@example.com", map:true}],
+  ["questions", {title:"Before you write", text:"", items:[{title:"What do people ask you most?", text:"Answer it here."}, {title:"And after that?", text:"One more answer."}]}, "soft"]]});
+SiteCreator.page({id:"services", name:"Services", about:"A page for each one, all alike", title:"Services", icon:SiteCreator.blocks.boxes.icon, sections:[
+  ["title", {title:"Services", text:"One sentence about what you do."}], ["pages", {title:"", fromLink:"", layout:"cards"}]],
+  each:{menu:true, look:{layout:"side", shape:"wide", btn:"Get in touch", btnLink:"#contact"}, sections:[["contact", {title:"Get in touch", text:"Say how people can reach you.", email:"hello@example.com"}, "soft"]]},
+  items:[{title:"First service", text:"What is included.", pics:[{pic:{art:"room"}}]}, {title:"Second service", text:"What is included.", pics:[{pic:{art:"city"}}]}]});
+SiteCreator.page({id:"catalogue", name:"Catalogue", about:"Homes, courses or products, with filters", title:"Catalogue", icon:'<path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/>', sections:[
+  ["title", {title:"Catalogue", text:"One sentence about what is here."}], ["pages", {title:"", fromLink:"", layout:"cards", find:true}]],
+  each:{menu:false, look:{layout:"top", shape:"wide", btn:"Ask about it", btnLink:"#contact"}, sections:[["contact", {title:"Get in touch", text:"Say how people can reach you.", email:"hello@example.com"}, "soft"]]},
+  items:[{title:"First one", kind:"One type", price:"$", text:"What a visitor would like to know.", facts:[{title:"Size", text:"…"}, {title:"Available from", text:"…"}], pics:[{pic:{art:"cabin"}}]}, {title:"Second one", kind:"Another type", price:"$", text:"What a visitor would like to know.", facts:[{title:"Size", text:"…"}, {title:"Available from", text:"…"}], pics:[{pic:{art:"room"}}]}]});
+SiteCreator.page({id:"group", name:"Cover for a group", about:"Cards to the pages you put inside", title:"New area", icon:SiteCreator.blocks.pages.icon, sections:[["title", {title:"New area", text:"One sentence that says what is inside."}], ["pages", {title:"", fromLink:"", layout:"cards"}]]});
+SiteCreator.page({id:"blank", name:"Blank", about:"Only a title", title:"New page", icon:'<path d="M5 3h10l4 4v14H5zM15 3v4h4"/>', sections:[["title", {title:"New page", text:""}], ["text", {title:"A heading", text:"Write your paragraph here. Leave an empty line to start another one.", layout:"split"}]]});
 </script>
 
 <script>
@@ -2074,9 +2193,9 @@ SiteCreator.template({
    you see is what you upload.
    ===================================================================== */
 const SAY = {
-  en:{menu:"Menu", dark:"Dark version", light:"Light version", prev:"Previous", next:"Next", larger:"See it larger", play:"Play the video", credits:"Picture credits"},
-  es:{menu:"Menú", dark:"Versión oscura", light:"Versión clara", prev:"Anterior", next:"Siguiente", larger:"Ver más grande", play:"Ver el video", credits:"Créditos de las imágenes"},
-  pt:{menu:"Menu", dark:"Versão escura", light:"Versão clara", prev:"Anterior", next:"Próximo", larger:"Ver maior", play:"Ver o vídeo", credits:"Créditos das imagens"}
+  en:{menu:"Menu", dark:"Dark version", light:"Light version", prev:"Previous", next:"Next", larger:"See it larger", play:"Play the video", credits:"Picture credits", home:"Home", crumbs:"You are here", more:"Show more", find:"Search", all:"All", none:"Nothing matches."},
+  es:{menu:"Menú", dark:"Versión oscura", light:"Versión clara", prev:"Anterior", next:"Siguiente", larger:"Ver más grande", play:"Ver el video", credits:"Créditos de las imágenes", home:"Inicio", crumbs:"Dónde estás", more:"Ver más", find:"Buscar", all:"Todo", none:"No hay nada con esa búsqueda."},
+  pt:{menu:"Menu", dark:"Versão escura", light:"Versão clara", prev:"Anterior", next:"Próximo", larger:"Ver maior", play:"Ver o vídeo", credits:"Créditos das imagens", home:"Início", crumbs:"Onde você está", more:"Ver mais", find:"Buscar", all:"Tudo", none:"Nada corresponde à busca."}
 };
 const LANGS = [["en", "English"], ["es", "Español"], ["pt", "Português"]];
 
@@ -2142,18 +2261,68 @@ root.classList.remove("soon");
 function watch(margin){return new IntersectionObserver(function(list,io){var n=0,now=[];list.forEach(function(x){if(!x.isIntersecting)return;now.push(x.target);if(x.target.matches(".slide"))[].forEach.call(x.target.parentNode.children,function(o){if(o.matches(".wait")&&now.indexOf(o)<0)now.push(o)})});now.filter(function(c,i){return now.indexOf(c)===i&&c.matches(".wait")}).forEach(function(c){var d=Math.min(n++,8)*90;io.unobserve(c);c.style.setProperty("--d",d+"ms");c.classList.add("show");c.classList.remove("wait");setTimeout(function(){c.classList.remove("show","from-left","from-right","grow");c.style.removeProperty("--d");if(!c.getAttribute("style"))c.removeAttribute("style")},d+950)})},{rootMargin:margin})}
 var main=watch("0px 0px -7% 0px"),end=watch("0px"),ss=document.querySelectorAll(".s"),last=ss[ss.length-1];all.forEach(function(c){(c.closest(".ft")||last&&last.contains(c)?end:main).observe(c)})}`;
 
-const secsOf = site => site.pages[0].sections;
+/* ---------- The pages ----------
+   site.pages[0] is the home page, and it keeps the menu and the footer that all the pages share.
+   A page: {id, name, parent, menu, desc, file, hidden, sections}. "parent" is the page it is inside of.
+   A group of similar pages: its page has each:{menu, look, sections}, and the ones inside have entry:true and a single
+   section of their own, of type "item". "look" is what the items share, and "sections" is what comes after each item.
+   Sections with the same "twin" are one section in several places: a change in one changes the others. */
+const homeOf = site => site.pages[0];
+const pageOf = (site, id) => site.pages.find(p => p.id === id);
+const kidsOf = (site, id) => site.pages.filter(p => p !== homeOf(site) && (p.parent || homeOf(site).id) === id);
+const holdersOf = site => site.pages.flatMap(p => p.each ? [p.sections, p.each.sections] : [p.sections]);       // the lists where sections live
+const secsOf = site => holdersOf(site).flat();
+const pinOf = s => (SiteCreator.blocks[s.type] || {}).pin;
+const itemOf = p => p.sections.find(s => s.type === "item");
+const pageName = (site, p) => p === homeOf(site) ? SAY[site.lang in SAY ? site.lang : "en"].home : p.entry ? plain(p.sections[0].data.title) : plain(p.name);
+const published = (site, p) => { for (let i = 0; p && i < 20; i++) { if (p.hidden) return false; p = p.parent && pageOf(site, p.parent); } return true; };
+const livePages = site => site.pages.filter(p => published(site, p));
+// What a page shows, in order: the shared menu, its own sections, what all of its group have, and the shared footer
+function pageSecs(site, p){
+  const home = homeOf(site); if (!p || p === home) return home.sections; const up = p.entry && pageOf(site, p.parent);
+  return [...home.sections.filter(s => pinOf(s) === "top"), ...p.sections, ...(up && up.each ? up.each.sections : []), ...home.sections.filter(s => pinOf(s) === "bottom")];
+}
+const liveSecs = site => [...new Set(livePages(site).flatMap(p => pageSecs(site, p)))].filter(s => !s.hidden);
+// The file of each page, and the place of each section in its page
+function linksOf(site){
+  const files = {}, anchors = {}, where = {}, words = {}, taken = {index:1}, home = homeOf(site);
+  site.pages.forEach(p => {
+    const used = {top:1}, A = anchors[p.id] = {};
+    pageSecs(site, p).filter(s => !s.hidden).forEach(s => { let a = slug(s.nav) || s.type, n = 2; const first = a; while (used[a]) a = first + "-" + n++; used[a] = 1; A[s.id] = a; });
+    if (p === home) { files[p.id] = "index.html"; return; }
+    let f = slug(p.file) || slug(pageName(site, p)) || "page", n = 2; const first = f; while (taken[f]) f = first + "-" + n++; taken[f] = 1; if (published(site, p)) files[p.id] = f + ".html";
+  });
+  livePages(site).forEach(p => p.sections.filter(s => !s.hidden && !pinOf(s)).forEach(s => { const a = anchors[p.id][s.id]; where[s.id] = files[p.id] + "#" + a; if (!words[a]) words[a] = where[s.id]; }));
+  livePages(site).forEach(p => { const f = files[p.id].replace(/\.html$/, ""); if (p !== home && !words[f]) words[f] = files[p.id]; });
+  return {files, anchors, where, words};
+}
+// The menu: the sections of the home page that have a name in it, and the pages. Unless the person changes the order, contact goes at the end
+function menuOf(site){
+  const list = [...homeOf(site).sections.filter(s => !s.hidden && plain(s.nav) && !pinOf(s)).map(s => ({id:s.id, label:plain(s.nav), last:s.type === "contact"})),
+    ...kidsOf(site, homeOf(site).id).filter(p => !p.hidden && p.menu !== false).map(p => ({id:p.id, label:pageName(site, p), kids:kidsOf(site, p.id).filter(k => !k.hidden && (k.entry ? p.each && p.each.menu : k.menu !== false)).map(k => ({id:k.id, label:pageName(site, k)}))}))];
+  if (site.pages.length < 2) return list; const order = site.menu || [], at = x => { const i = order.indexOf(x.id); return i < 0 ? order.length + (x.last ? 1 : 0) : i; };
+  return list.map((x, i) => [x, i]).sort((a, b) => at(a[0]) - at(b[0]) || a[1] - b[1]).map(x => x[0]);
+}
+// What the card of a page says: it all comes from the page itself
+function cardOf(site, p){
+  const item = itemOf(p), d = item && !item.hidden ? item.data : {}, own = p.sections.filter(s => !s.hidden), clip = t => { t = plain(t); return t.length > 150 ? t.slice(0, 150).replace(/\s+\S*$/, "") + "…" : t; }; let pic = null;
+  own.forEach(s => shownPics(s, site, v => { if (!pic && (v.p || v.art)) pic = v; }));
+  return {id:p.id, name:pageName(site, p), pic, text:plain(p.desc) || clip(String(d.text || (own.find(s => plain(s.data.text)) || {data:{}}).data.text || "").split(/\n\s*\n/)[0]), price:d.price || "", label:plain(d.label), kind:plain(d.kind)};
+}
 const blockOf = sec => SiteCreator.blocks[sec.type];
 const toneOf = sec => TONES[sec.tone] ? sec.tone : "plain";
 
-// What every section needs to know about the whole site
+// What every section needs to know about the whole site, and about the page it is on
 function context(site, o){
-  const shown = secsOf(site).filter(s => !s.hidden), anchors = {}, used = {top:1};
-  shown.forEach(s => { let a = slug(s.nav) || s.type, n = 2; const first = a; while (used[a]) a = first + "-" + n++; used[a] = 1; anchors[s.id] = a; });
+  const home = homeOf(site), page = o.page || home, L = o.links || linksOf(site), anchors = L.anchors[page.id], secs = pageSecs(site, page), shown = secs.filter(s => !s.hidden), words = {...L.words};
+  Object.values(anchors).forEach(a => words[a] = "#" + a);
   const credits = [];
   shown.forEach(s => shownPics(s, site, v => { const r = v.p && Pics.get(v.p), c = r && plain(r.credit); if (c && !credits.includes(c)) credits.push(c); }));
-  const menu = secsOf(site).find(s => s.type === "header"), st = SiteCreator.styles[site.style] || SiteCreator.styles.editorial, night = dark => !!menu && lum(tones(st, isHex(site.accent) ? site.accent : "#1d4f91", dark)[toneOf(menu)].bg) < .25;
-  return {name:site.name, menuDark:{light:night(false), dark:night(true)}, lang:SAY[site.lang] ? site.lang : "en", mode:site.mode, accent:site.accent, dots:site.tint === "dots", open:!!(SiteCreator.styles[site.style] || {}).open, anchors, credits, nav:shown.filter(s => plain(s.nav) && !(blockOf(s) || {}).pin).map(s => ({id:s.id, label:plain(s.nav)})), edit:!!o.edit, src:o.src};
+  const up = []; for (let p = page.parent && pageOf(site, page.parent); p && up.length < 20; p = p.parent && pageOf(site, p.parent)) up.unshift(p);
+  const crumbs = up.length ? [home, ...up].map(p => ({id:p.id, label:pageName(site, p)})) : [], here = x => x === page.id || up.some(p => p.id === x), nav = menuOf(site).map(n => ({...n, here:here(n.id), kids:(n.kids || []).map(k => ({...k, here:here(k.id)}))}));
+  const cards = from => (from === "all" ? site.pages.filter(p => p !== home && p !== page) : kidsOf(site, from && from[0] === "#" ? from.slice(1) : page.id)).filter(p => p !== page && L.files[p.id]).map(p => ({...cardOf(site, p), href:L.files[p.id]}));
+  const menu = secs.find(s => s.type === "header"), st = SiteCreator.styles[site.style] || SiteCreator.styles.editorial, night = dark => !!menu && lum(tones(st, isHex(site.accent) ? site.accent : "#1d4f91", dark)[toneOf(menu)].bg) < .25;
+  return {name:site.name, menuDark:{light:night(false), dark:night(true)}, lang:SAY[site.lang] ? site.lang : "en", mode:site.mode, accent:site.accent, dots:site.tint === "dots", open:!!(SiteCreator.styles[site.style] || {}).open, anchors, words, links:L, credits, nav, crumbs, cards, home:page === home ? "#top" : "index.html", entry:page.entry ? pageName(site, page) : "", edit:!!o.edit, src:o.src};
 }
 // Every picture inside a section's data
 function eachPic(d, fn){
@@ -2177,15 +2346,15 @@ function helper(data, base, C, block, fields){
     pick(k){ const o = field(k).options || [["wide"]], v = d(k); return o.some(x => x[0] === v) ? v : o[0][0]; },
     count:k => (d(k) || []).length,
     columns(k){ const n = h.count(k); return n <= 4 ? Math.max(1, n) : n === 7 || n === 8 ? 4 : 3; },
-    text(k, tag, cls){ const v = d(k); return v ? "<" + tag + (cls ? ' class="' + cls + '"' : "") + mark(P(k)) + ">" + inline(v, C.anchors) + "</" + tag + ">" : ""; },
+    text(k, tag, cls){ const v = d(k); return v ? "<" + tag + (cls ? ' class="' + cls + '"' : "") + mark(P(k)) + ">" + inline(v, C.words) + "</" + tag + ">" : ""; },
     // A title whose second part has a softer tone: "title" and "title2"
     twoTone(tag, cls){ const a = h.text("title", "span"), b = h.text("title2", "span", "tone2"); return b ? "<" + tag + (cls ? ' class="' + cls + '"' : "") + ">" + a + " " + b + "</" + tag + ">" : h.text("title", tag, cls); },
-    area(k, cls){ const v = d(k); return v ? '<div class="' + cls + '"' + mark(P(k), true) + ">" + paragraphs(v, C.anchors) + "</div>" : ""; },
+    area(k, cls){ const v = d(k); return v ? '<div class="' + cls + '"' + mark(P(k), true) + ">" + paragraphs(v, C.words) + "</div>" : ""; },
     name:cls => C.name ? '<span class="' + cls + '"' + (C.edit ? ' data-e="@name"' : "") + ">" + inline(C.name) + "</span>" : "",
     top(){ const t = h.text("title", "h2") + h.area("text", "prose"); return t ? '<div class="top">' + t + "</div>" : ""; },
     href(v){
       v = String(v || "").trim();
-      if (v[0] === "#") return C.anchors[v.slice(1)] ? "#" + C.anchors[v.slice(1)] : "";
+      if (v[0] === "#") { const id = v.slice(1); return C.anchors[id] ? "#" + C.anchors[id] : C.links.files[id] || C.links.where[id] || ""; }
       if (isFile(v)) return esc(v);
       return esc(address(v));
     },
@@ -2204,6 +2373,7 @@ function helper(data, base, C, block, fields){
       const room = /^(back|band)$/.test(cls) ? "100vw" : cls === "half" ? "(max-width:760px) 80vw, 50vw" : cls === "face" ? "64px" : base ? "(max-width:600px) 80vw, 480px" : /sh-(pano|free)|band/.test(cls) ? "(max-width:600px) 80vw, 1120px" : "(max-width:760px) 80vw, 560px";
       return "<" + tag + ' class="' + c + (zoom ? ' zoom" type="button" aria-label="' + esc(h.say("larger") + (v.alt ? ": " + v.alt : "")) : "") + '"' + at + '>' + (dots ? '<span class="ht">' : "") + '<img src="' + esc(s.src) + '" alt="' + esc(v.alt || (o.bare ? plain(C.name) : "")) + '"' + (s.w ? ' width="' + s.w + '" height="' + s.h + '"' : "") + (s.small ? ' srcset="' + esc(s.small) + " " + s.smallW + "w, " + esc(s.src) + " " + s.w + 'w" sizes="' + room + '"' : "") + (block && block.opening ? ' fetchpriority="high"' : o.bare ? "" : ' loading="lazy"') + pos + (C.edit ? ' draggable="false"' : "") + ">" + (dots ? "<i></i></span>" : "") + "</" + tag + ">";
     },
+    show:(v, cls) => v ? helper({pic:v}, "", {...C, edit:false}, null, [F.pic("pic", "")]).pic("pic", cls) : "",      // a picture that belongs to another page
     items(k, tag, cls, fn){
       const sub = (field(k).fields || []);
       return (d(k) || []).map((x, i) => "<" + tag + ' class="' + cls + '"' + (C.edit ? ' data-item="' + P(k) + "." + i + '"' : "") + ">" + fn(helper(data, P(k) + "." + i, C, block, sub), i) + "</" + tag + ">").join("");
@@ -2226,44 +2396,69 @@ function sectionHtml(sec, C){
 const cleanSection = s => s.replace(/ id=""/, "");
 
 const fontLink = site => "https://fonts.googleapis.com/css2?" + (SiteCreator.styles[site.style] || SiteCreator.styles.editorial).fonts + "&display=swap";
-const blocksIn = site => [...new Set(secsOf(site).filter(s => !s.hidden).map(blockOf).filter(Boolean))];
+// The blocks a site uses, and the ones whose rules they need, always in the order of Part 4
+const blocksIn = site => { const used = new Set(liveSecs(site).map(blockOf).filter(Boolean)); used.forEach(b => (b.needs || []).forEach(n => used.add(SiteCreator.blocks[n]))); return [...used].every(b => !b.needs) ? [...used] : Object.values(SiteCreator.blocks).filter(b => used.has(b)); };
+const manyPages = site => livePages(site).length > 1;
+// The design of the site. With one page it goes inside the page; with several, in one file that all of them share
+const siteCss = (site, used, zoom, many) => themeCss(site) + "\n" + BASE_CSS + "\n" + (hasMotion(site) ? MOTION_CSS + "\n" + (many ? "@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}\n" : "") : "") + (zoom ? ZOOM_CSS + "\n" : "") + used.map(b => (b.css || "") + (many && b.pagesCss ? "\n" + b.pagesCss : "")).join("\n") + tintCss(site) + "\n" + styleCss(site);
+const siteJs = (site, used, zoom, many) => (hasMotion(site) ? MOTION_JS + "\nappear();\n" : "") + (bothModes(site) ? BASE_JS + "\n" : "") + (zoom ? ZOOM_JS + "\n" : "") + used.map(b => (b.js || "") + (many && b.pagesJs ? "\n" + b.pagesJs : "")).filter(Boolean).join("\n");
 
-// The finished page: index.html
-function siteHtml(site, src){
-  const C = context(site, {src}), used = blocksIn(site), secs = secsOf(site).filter(s => !s.hidden), both = bothModes(site), start = startMode(site);
-  const at = pin => secs.filter(s => (blockOf(s) || {}).pin === pin).map(s => cleanSection(sectionHtml(s, C))).join("\n");
-  const title = plain(site.name) || "My website", about = plain(site.desc), a = isHex(site.accent) ? site.accent : "#1d4f91";
-  const icon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="' + a + '"/><text x="32" y="45" font-family="Georgia,serif" font-size="38" font-weight="700" text-anchor="middle" fill="' + onColour(a) + '">' + esc([...title][0].toUpperCase()) + "</text></svg>";
-  const inside = at("top") + "\n<main>\n" + secs.filter(s => !(blockOf(s) || {}).pin).map(s => sectionHtml(s, C)).filter(Boolean).join("\n") + "\n</main>\n" + at("bottom"), zoom = / zoom" type="button"/.test(inside);
+// A finished page. Without "page", it is the home page: index.html
+function siteHtml(site, src, page = homeOf(site), links){
+  const many = manyPages(site), home = page === homeOf(site), C = context(site, {src, page, links}), used = many ? [] : blocksIn(site), secs = pageSecs(site, page).filter(s => !s.hidden), both = bothModes(site), start = startMode(site);
+  const at = pin => secs.filter(s => pinOf(s) === pin).map(s => cleanSection(sectionHtml(s, C))).join("\n");
+  const name = plain(site.name) || "My website", title = home ? name : (pageName(site, page) || "…") + " · " + name, about = home ? plain(site.desc) : cardOf(site, page).text, a = isHex(site.accent) ? site.accent : "#1d4f91";
+  const icon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="' + a + '"/><text x="32" y="45" font-family="Georgia,serif" font-size="38" font-weight="700" text-anchor="middle" fill="' + onColour(a) + '">' + esc([...name][0].toUpperCase()) + "</text></svg>";
+  const inside = at("top") + "\n<main>\n" + secs.filter(s => !pinOf(s)).map(s => sectionHtml(s, C)).filter(Boolean).join("\n") + "\n</main>\n" + at("bottom"), zoom = / zoom" type="button"/.test(inside);
   return '<!DOCTYPE html>\n<html lang="' + C.lang + '" data-theme="' + start + '">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>' + esc(title) + "</title>\n" +
     (about ? '<meta name="description" content="' + esc(about) + '">\n<meta property="og:description" content="' + esc(about) + '">\n' : "") + '<meta property="og:title" content="' + esc(title) + '">\n<meta property="og:type" content="website">\n' +
     '<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,' + encodeURIComponent(icon) + '">\n' +
     (both ? '<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</' + "script>\n" : "") + (hasMotion(site) ? "<script>" + MOTION_HEAD + "</" + "script>\n" : "") +
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link rel="stylesheet" href="' + esc(fontLink(site)) + '">\n' +
-    "<style>\n" + themeCss(site) + "\n" + BASE_CSS + "\n" + (hasMotion(site) ? MOTION_CSS + "\n" : "") + (zoom ? ZOOM_CSS + "\n" : "") + used.map(b => b.css || "").join("\n") + tintCss(site) + "\n" + styleCss(site) + '\n</style>\n</head>\n<body id="top">\n' +
-    (tintSvg(site) ? tintSvg(site) + "\n" : "") + inside + "\n<script>\n" + (hasMotion(site) ? MOTION_JS + "\nappear();\n" : "") + (both ? BASE_JS + "\n" : "") + (zoom ? ZOOM_JS + "\n" : "") + used.map(b => b.js || "").filter(Boolean).join("\n") + "\n</" + "script>\n</body>\n</html>\n";
+    (many ? '<link rel="stylesheet" href="style.css">\n</head>\n<body id="top">\n' : "<style>\n" + siteCss(site, used, zoom) + '\n</style>\n</head>\n<body id="top">\n') +
+    (tintSvg(site) ? tintSvg(site) + "\n" : "") + inside + (many ? '\n<script src="script.js"></' + "script>\n</body>\n</html>\n" : "\n<script>\n" + siteJs(site, used, zoom) + "\n</" + "script>\n</body>\n</html>\n");
 }
 
 /* ---------- Making and checking a site ---------- */
 let lastId = 0;
 const newId = () => "s" + (++lastId);
+const newPageId = () => "p" + (++lastId);
 const newSection = type => ({id:newId(), type, tone:"plain", nav:"", data:tAll(copy(SiteCreator.blocks[type].start))});
 function fromTemplate(t){
   // The words of a template that says no language go in the language of the creator
-  const own = !!t.site.lang, w = own ? x => x : tAll, site = Object.assign({name:"", desc:"", lang:uiLang, style:"editorial", accent:"#1d4f91", mode:"both", motion:true}, copy(t.site)), first = {};
-  const list = (site.sections || []).map(s => Array.isArray(s) ? {id:newId(), type:s[0], data:w(s[1]), tone:s[2] || "plain", nav:w(s[3] || "")} : {...s, old:s.id, id:newId()});
-  list.forEach(s => { if (!first[s.type]) first[s.type] = s.id; if (s.old) { first[s.old] = s.id; delete s.old; } });
-  const relink = d => { if (d && typeof d === "object") Object.keys(d).forEach(k => { if (typeof d[k] === "string" && /link$/i.test(k) && d[k][0] === "#") d[k] = first[d[k].slice(1)] ? "#" + first[d[k].slice(1)] : ""; else relink(d[k]); }); };
-  list.forEach(s => relink(s.data)); site.name = w(site.name); delete site.sections; site.pages = [{name:"Home", sections:list}];
+  const own = !!t.site.lang, w = own ? x => x : tAll, site = Object.assign({name:"", desc:"", lang:uiLang, style:"editorial", accent:"#1d4f91", mode:"both", motion:true}, copy(t.site)), extra = site.pages || [], ids = {};
+  const list = L => (L || []).map(s => Array.isArray(s) ? {id:newId(), type:s[0], data:w(s[1]), tone:s[2] || "plain", nav:w(s[3] || "")} : {...s, old:s.id, id:newId()});
+  site.pages = [{id:newPageId(), name:"Home", sections:list(site.sections)}]; delete site.sections;
+  // Pages come as they are saved, or in the short way of a plan: "in" for the page they are inside of, and "items" for a group
+  extra.forEach(p => { p.was = p.id; p.id = newPageId(); if (p.was) ids[p.was] = p.id; });
+  extra.forEach(p => {
+    const {was, items, in:inside, ...x} = p, up = inside || p.parent, q = {...x, name:w(p.name || ""), desc:w(p.desc || ""), parent:up ? ids[up] || "" : "", sections:list(p.sections)}; site.pages.push(q);
+    if (p.each || items) { const {sections, menu, look, ...rest} = p.each || {}; q.each = {menu:!!menu, look:w({...rest, ...look}), sections:list(sections)}; }
+    (items || []).forEach(x => { const {id, desc, hidden, file, ...data} = x, e = {id:newPageId(), name:"", desc:w(desc || ""), hidden:!!hidden, file:file || "", parent:q.id, entry:true, sections:[{id:newId(), type:"item", tone:"plain", nav:"", data:w({...q.each.look, tone:undefined, ...data})}]}; if (id) ids[id] = e.id; site.pages.push(e); });
+  });
+  // "#contact" goes to the section of that type or name: first on its page, then the page with that name, then the home page, then any other
+  const firsts = L => { const f = {}; L.forEach(s => { if (!f[s.type]) f[s.type] = s.id; if (s.old) f[s.old] = s.id; }); return f; }, all = firsts(secsOf(site)), home = firsts(homeOf(site).sections);
+  const relink = (d, mine) => { if (d && typeof d === "object") Object.keys(d).forEach(k => { if (typeof d[k] === "string" && /link$/i.test(k) && d[k][0] === "#") { const x = d[k].slice(1), to = mine[x] || ids[x] || home[x] || all[x]; d[k] = to ? "#" + to : ""; } else relink(d[k], mine); }); };
+  site.pages.forEach(p => { const mine = firsts(pageSecs(site, p)); p.sections.forEach(s => relink(s.data, mine)); if (p.each) { const m = firsts(p.each.sections); p.each.sections.forEach(s => relink(s.data, m)); relink(p.each.look, m); } });
+  if (site.menu) site.menu = site.menu.map(x => ids[x] || home[x]).filter(Boolean);
+  secsOf(site).forEach(s => delete s.old); site.name = w(site.name);
   return site;
 }
+const COMMON = () => SiteCreator.blocks.item.fields.filter(f => f.common).map(f => f.k);
 function checked(site){                                                      // a site that came from a file
   const s = Object.assign({name:"My website", desc:"", lang:"en", style:"editorial", accent:"#1d4f91", mode:"both", motion:true}, site); s.motion = s.motion !== false; if (!TINTS.some(t => t[0] === s.tint)) s.tint = "";
   if (!Array.isArray(s.pages) || !s.pages[0] || !Array.isArray(s.pages[0].sections)) throw new Error(tr("This file has no website in it."));
   if (!SiteCreator.styles[s.style]) s.style = "editorial"; if (!isHex(s.accent)) s.accent = "#1d4f91"; if (!["both", "both-dark", "light", "dark"].includes(s.mode)) s.mode = "both";
-  const seen = {}; let max = lastId;
-  s.pages.forEach(p => p.sections.forEach(x => { const m = String(x.id).match(/^s(\d+)$/); if (m) max = Math.max(max, +m[1]); })); lastId = max;
-  s.pages.forEach(p => p.sections = p.sections.filter(x => x && typeof x.type === "string").map(x => { let id = /^s\d+$/.test(x.id) && !seen[x.id] ? x.id : newId(); seen[id] = 1; return {id, type:x.type, tone:x.tone, nav:String(x.nav || ""), hidden:!!x.hidden, data:x.data && typeof x.data === "object" ? x.data : {}}; }));
+  const seen = {}; let max = lastId, num = x => { const m = String(x && x.id).match(/^[sp](\d+)$/); if (m) max = Math.max(max, +m[1]); };
+  s.pages = s.pages.filter(p => p && Array.isArray(p.sections)); s.pages.forEach(num); holdersOf({pages:s.pages.map(p => ({...p, each:p.each && Array.isArray(p.each.sections) ? p.each : undefined}))}).flat().forEach(num); lastId = max;
+  const clean = L => L.filter(x => x && typeof x.type === "string").map(x => { let id = /^s\d+$/.test(x.id) && !seen[x.id] ? x.id : newId(); seen[id] = 1; return {id, type:x.type, tone:x.tone, nav:String(x.nav || ""), hidden:!!x.hidden, data:x.data && typeof x.data === "object" ? x.data : {}, ...(x.twin ? {twin:String(x.twin)} : {})}; });
+  s.pages = s.pages.map((p, i) => { const id = /^p\d+$/.test(p.id) && !seen[p.id] ? p.id : newPageId(); seen[id] = 1; const x = {id, name:String(p.name || ""), sections:clean(p.sections)}; if (!i) return x;
+    x.sections = x.sections.filter(y => !pinOf(y)); Object.assign(x, {parent:String(p.parent || ""), menu:p.menu !== false, desc:String(p.desc || ""), file:String(p.file || ""), hidden:!!p.hidden}); if (p.entry) x.entry = true;
+    if (p.each && Array.isArray(p.each.sections)) x.each = {menu:!!p.each.menu, look:p.each.look && typeof p.each.look === "object" ? p.each.look : {}, sections:clean(p.each.sections).filter(y => !pinOf(y))}; return x; });
+  // Everything hangs from the home page: no loops, and no items outside a group
+  s.pages.forEach((p, i) => { if (!i) return; let up = p.parent; const path = {[p.id]:1}; while (up) { const q = pageOf(s, up); if (path[up] || !q || q === s.pages[0] || q.entry) { p.parent = ""; break; } path[up] = 1; up = q.parent; } });
+  s.pages.forEach(p => { if (!p.entry) return; const g = pageOf(s, p.parent), it = itemOf(p); if (!g || !g.each || !it) { p.name = p.name || (it ? plain(it.data.title) : "…"); delete p.entry; return; } p.sections = [it]; COMMON().forEach(k => { if (k in g.each.look) it.data[k] = g.each.look[k]; }); if (g.each.look.tone) it.tone = g.each.look.tone; it.hidden = false; delete it.data.tone; });
+  if (!Array.isArray(s.menu)) delete s.menu;
   return s;
 }
 </script>
@@ -2300,7 +2495,7 @@ const toBlob = (c, type, q) => new Promise(r => c.toBlob(r, type, q));
    Small: 960 pixels wide, for boxes, galleries and phones. Up to about 130 KB. It is made when the site is exported.
    Both are WebP, a third lighter than JPEG. Safari can't write WebP, so there they are JPEG (or PNG if they are see-through).
    Saving a photo again also takes out what phones hide in it, such as the place where it was taken. */
-const PHOTO = {big:1920, bigBytes:400000, small:960, smallBytes:130000};
+const PHOTO = {big:1920, bigBytes:400000, small:960, smallBytes:130000, item:1600, itemBytes:240000};      // "item": the photos of a group of pages, because there can be hundreds
 async function pack(im, w, h, clear, goal){                                  // tries less and less quality until the file is light enough
   const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(im, 0, 0, w, h);
   let b = null; for (const q of clear ? [.9, .8] : [.82, .75, .68, .6]) {
@@ -2313,16 +2508,16 @@ function seeThrough(im, w, h){                                               // 
   const c = document.createElement("canvas"), g = c.getContext("2d", {willReadFrequently:true}), t = Math.min(1, 400 / Math.max(w, h)); c.width = Math.max(1, w * t); c.height = Math.max(1, h * t); g.drawImage(im, 0, 0, c.width, c.height);
   const d = g.getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4) if (d[i] < 250) return true; return false;
 }
-async function forWeb(blob){                                                 // .gif and .svg stay as they are, and so does what already follows the standard
-  const s = await size(blob); if (!s) throw new Error("not a picture"); const was = blob.size, long = Math.max(s.w, s.h);
-  if (/gif|svg/.test(blob.type) || blob.type === "image/webp" && long <= PHOTO.big && was <= PHOTO.bigBytes) return {blob, ...s};
-  const im = await draw(blob), k = Math.min(1, PHOTO.big / long), w = Math.round(s.w * k), h = Math.round(s.h * k);
+async function forWeb(blob, lite){                                                 // .gif and .svg stay as they are, and so does what already follows the standard
+  const s = await size(blob); if (!s) throw new Error("not a picture"); const was = blob.size, long = Math.max(s.w, s.h), big = lite ? PHOTO.item : PHOTO.big, goal = lite ? PHOTO.itemBytes : PHOTO.bigBytes;
+  if (/gif|svg/.test(blob.type) || blob.type === "image/webp" && long <= big && was <= goal) return {blob, ...s};
+  const im = await draw(blob), k = Math.min(1, big / long), w = Math.round(s.w * k), h = Math.round(s.h * k);
   const clear = !/jpe?g/.test(blob.type) && seeThrough(im, s.w, s.h);
-  const b = await pack(im, w, h, clear, k === 1 ? Math.min(PHOTO.bigBytes, was) : PHOTO.bigBytes);
+  const b = await pack(im, w, h, clear, k === 1 ? Math.min(goal, was) : goal);
   return b.size < was || k < 1 || /jpe?g/.test(blob.type) ? {blob:b, w, h, was} : {blob, ...s};
 }
 async function smallOnes(site){                                              // the small copy of every photo that needs one
-  const L = new Set(); secsOf(site).filter(s => !s.hidden).forEach(s => shownPics(s, site, v => v.p && Pics.has(v.p) && L.add(Pics.get(v.p))));
+  const L = new Set(); liveSecs(site).forEach(s => shownPics(s, site, v => v.p && Pics.has(v.p) && L.add(Pics.get(v.p))));
   for (const r of L) { if (r.small || r.w < PHOTO.small * 1.25 || /gif|svg/.test(r.blob.type)) continue; const w = PHOTO.small, h = Math.round(r.h * w / r.w), im = await draw(r.blob), b = await pack(im, w, h, !/jpe?g/.test(r.blob.type) && seeThrough(im, r.w, r.h), PHOTO.smallBytes); if (b.size < r.blob.size * .8) r.small = {blob:b, w, h}; }
 }
 async function getImage(url){
@@ -2350,10 +2545,10 @@ function nameCredit(file){                                                   // 
   return /^kaboompics/i.test(file) ? photo() + "Kaboompics" : "";
 }
 // from: {file} or {link, who}. Gives what keepPic() needs
-async function takePicture(from){
+async function takePicture(from, lite){
   if (from.file) {
     const f = from.file.type ? from.file : new Blob([from.file], {type:PIC_TYPE[ext(from.file.name)] || ""});
-    return {...await forWeb(f), credit:nameCredit(from.file.name), page:"", link:""};
+    return {...await forWeb(f, lite), credit:nameCredit(from.file.name), page:"", link:""};
   }
   let u = from.link, page = "", credit = "", b, m;
   if ((m = u.match(PEXELS) || u.match(PEXFILE))) {
@@ -2368,7 +2563,7 @@ async function takePicture(from){
     b = await download(u);
   } else b = await download(u);
   if (!credit) { const d = domain(u), site = FREE[d] || SITES[d] || d; credit = photo() + [from.who, site].filter(Boolean).join(", "); }
-  return {...await forWeb(b), credit, page, link:from.link};
+  return {...await forWeb(b, lite), credit, page, link:from.link};
 }
 // The largest picture that YouTube has for a video
 async function videoPicture(id){
@@ -2448,7 +2643,7 @@ async function readZip(blob){                                                // 
 function filesOf(site){
   const names = new Map(), files = [], pictures = {}; let n = 0;
   const key = v => v.art ? "art:" + v.art : v.p;
-  secsOf(site).filter(s => !s.hidden && blockOf(s)).forEach(s => shownPics(s, site, v => {
+  liveSecs(site).filter(blockOf).forEach(s => shownPics(s, site, v => {
     if (names.has(key(v)) || !v.art && !Pics.has(v.p)) return;
     const blob = v.art ? new Blob([artSvg(v.art, site.accent)], {type:"image/svg+xml"}) : Pics.get(v.p).blob, name = "images/image" + (++n) + "." + (EXT[blob.type] || "jpg");
     names.set(key(v), name); files.push({path:"site/" + name, blob}); if (v.p) pictures[v.p] = "site/" + name;
@@ -2457,7 +2652,8 @@ function filesOf(site){
   let rest = 0; secsOf(site).forEach(s => eachPic(s.data, v => { if (!v.p || pictures[v.p] || !Pics.has(v.p)) return; const b = Pics.get(v.p).blob; pictures[v.p] = "hidden-pictures/picture" + (++rest) + "." + (EXT[b.type] || "jpg"); files.push({path:pictures[v.p], blob:b}); }));
   const src = v => { const f = names.get(key(v)), r = v.p && Pics.get(v.p) || {}; return f ? {src:f, w:r.w, h:r.h, tone:r.tone, small:r.small ? f.replace(/\.\w+$/, "-small." + (EXT[r.small.blob.type] || "jpg")) : "", smallW:r.small && r.small.w} : null; };
   const about = {}; Object.keys(pictures).forEach(id => { const {credit, page, link, w, h, tone} = Pics.get(id); about[id] = {file:pictures[id], credit, page, link, w, h, tone}; });
-  return [{path:"site/index.html", text:siteHtml(site, src)}, ...files,
+  const many = manyPages(site), links = linksOf(site), used = blocksIn(site);
+  return [...livePages(site).map(p => ({path:"site/" + links.files[p.id], text:siteHtml(site, src, p, links)})), ...(many ? [{path:"site/style.css", text:siteCss(site, used, true, true)}, {path:"site/script.js", text:siteJs(site, used, true, true)}] : []), ...files,
     {path:"session.json", text:JSON.stringify({app:"website-creator", version:1, site, pictures:about}, null, 1)},
     {path:tr("READ ME.txt"), text:tr("TO PUBLISH\r\nUpload everything that is inside the folder “site” to your hosting (GitHub Pages, Neocities, your own server…). index.html is the page that opens first.\r\n\r\nTO GO ON EDITING\r\nKeep this zip. Open HTMLayer and drop the zip on it.\r\n")}];
 }
@@ -2492,8 +2688,8 @@ const dataBlob = u => { const m = String(u).match(/^data:([\w/+.-]+);base64,(.*)
 const blobData = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
 // A template file, ready for the "templates" folder. The pictures travel inside it
 async function templateFile(site, name, category){
-  const pictures = {}, x = copy(site), sections = secsOf(x); delete x.pages; x.sections = sections;
-  for (const s of sections) { const L = []; eachPic(s.data, v => v.p && L.push(v.p)); for (const id of L) if (Pics.has(id) && !pictures[id]) { const {credit, page, link, w, h, tone, blob} = Pics.get(id); pictures[id] = {credit, page, link, w, h, tone, data:await blobData(blob)}; } }
+  const pictures = {}, x = copy(site), all = secsOf(x); x.sections = homeOf(x).sections; x.pages = x.pages.slice(1); if (!x.pages.length) delete x.pages;
+  for (const s of all) { const L = []; eachPic(s.data, v => v.p && L.push(v.p)); for (const id of L) if (Pics.has(id) && !pictures[id]) { const {credit, page, link, w, h, tone, blob} = Pics.get(id); pictures[id] = {credit, page, link, w, h, tone, data:await blobData(blob)}; } }
   return "SiteCreator.template(" + JSON.stringify({id:slug(name) || "template", name, category, site:x, pictures}, null, 1) + ");\n";
 }
 
@@ -2501,8 +2697,13 @@ async function templateFile(site, name, category){
 const Draft = {
   open:() => new Promise((ok, no) => { const r = indexedDB.open("website-creator", 1); r.onupgradeneeded = () => r.result.createObjectStore("draft"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }),
   async run(mode, fn){ const db = await this.open(); try { return await new Promise((ok, no) => { const r = fn(db.transaction("draft", mode).objectStore("draft")); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); } finally { db.close(); } },
-  async save(site){ const pics = {}; secsOf(site).forEach(s => eachPic(s.data, v => { if (v.p && Pics.has(v.p)) { const {url, ...x} = Pics.get(v.p); pics[v.p] = x; } })); try { await this.run("readwrite", s => s.put({site:copy(site), pics, when:Date.now()}, "last")); } catch(e){} },
-  async read(){ try { return await this.run("readonly", s => s.get("last")); } catch(e){ return null; } }
+  // Each picture is written only once, because a site can have hundreds of them
+  async save(site){
+    const pics = {}; secsOf(site).forEach(s => eachPic(s.data, v => { if (v.p && Pics.has(v.p)) { const {url, blob, small, ...x} = Pics.get(v.p); pics[v.p] = x; } })); const key = id => "pic/" + this.mine + "/" + id;
+    try { const db = await this.open(); try { await new Promise((ok, no) => { const t = db.transaction("draft", "readwrite"), o = t.objectStore("draft"), q = o.getAllKeys(IDBKeyRange.bound("pic/", "pic/\uffff")); q.onsuccess = () => { const have = new Set(q.result), want = new Set(Object.keys(pics).map(key)); have.forEach(k => { if (!want.has(k)) o.delete(k); }); Object.keys(pics).forEach(id => { if (!have.has(key(id))) o.put(Pics.get(id).blob, key(id)); }); o.put({site:copy(site), pics, mine:this.mine, when:Date.now()}, "last"); }; t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error); }); } finally { db.close(); } } catch(e){}
+  },
+  mine:Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+  async read(){ try { const d = await this.run("readonly", s => s.get("last")); if (d && d.mine) for (const id of Object.keys(d.pics)) { const blob = await this.run("readonly", s => s.get("pic/" + d.mine + "/" + id)); if (blob) d.pics[id].blob = blob; else delete d.pics[id]; } return d; } catch(e){ return null; } }
 };
 </script>
 
@@ -2515,9 +2716,9 @@ const Draft = {
    so whatever isn't understood is left out and mentioned.
    ===================================================================== */
 function aiGuide(){
-  const mark = {area:"*", pic:"@", link:">"}, one = f => f.kind === "choice" ? f.k + " (" + f.options.map(o => o[0]).join(" / ") + ")" : f.kind === "check" ? f.k + " (true / false)" : f.kind === "items" ? f.k + " [ " + f.fields.map(one).join(", ") + " ]" : f.k + (mark[f.kind] || "");
-  const list = Object.values(SiteCreator.blocks).map(b => "- `" + b.id + "`" + (b.about ? " (" + b.about.toLowerCase() + ")" : b.pin === "top" ? " (the menu)" : b.pin ? " (the end of the page)" : "") + ": " + b.fields.map(one).join(", ")).join("\n");
-  return `You are going to help a person make their website with HTMLayer, a tool that builds one-page sites. You write a plan of the site as JSON. The person pastes it into HTMLayer, which adds the photos and builds the page. The person may have no technical knowledge, so talk to them in plain words and in their language, and keep the JSON for the end.
+  const mark = {area:"*", pic:"@", link:">", from:">"}, one = f => f.kind === "choice" ? f.k + " (" + f.options.map(o => o[0]).join(" / ") + ")" : f.kind === "check" ? f.k + " (true / false)" : f.kind === "items" ? f.k + " [ " + f.fields.map(one).join(", ") + " ]" : f.k + (mark[f.kind] || "");
+  const list = Object.values(SiteCreator.blocks).map(b => "- `" + b.id + "`" + (b.about ? " (" + b.about.toLowerCase() + ")" : b.pin === "top" ? " (the menu)" : b.pin ? " (the end of the page)" : "") + (b.only ? ", only in sites with several pages" : "") + ": " + b.fields.map(one).join(", ")).join("\n");
+  return `You are going to help a person make their website with HTMLayer, a tool that builds simple sites, with one page or several. You write a plan of the site as JSON. The person pastes it into HTMLayer, which adds the photos and builds the page. The person may have no technical knowledge, so talk to them in plain words and in their language, and keep the JSON for the end.
 
 ## 1. Look and ask
 
@@ -2570,6 +2771,24 @@ ${list}
 - For any of them: figures, only with numbers that the person gave you, and dates for the steps of a job or the opening of a course.
 - Personal or academic: text, prices (it works as a list of publications, with the year as the price), dates (a timetable, talks or a history), contact.
 
+**More pages.** One page is enough for most people. Add pages only when the person asks for them, or when they have several services, homes or courses that need room. They go in \`pages\`, beside \`sections\` (which is the home page), and they share its menu and footer, so they have no header or footer of their own. Each one starts with a \`title\` section:
+
+\`\`\`json
+"pages": [
+  {"id": "nosotros", "name": "Nosotros", "desc": "Quiénes hacemos el taller.", "sections": [
+    {"type": "title", "data": {"title": "Nosotros"}}, {"type": "duo", "data": {"title": "Cómo empezó", "text": "…"}}]},
+  {"id": "alquileres", "name": "Alquileres", "sections": [
+    {"type": "title", "data": {"title": "Alquileres"}}, {"type": "pages", "data": {"find": true}}],
+    "each": {"layout": "top", "btn": "Consultar", "btnLink": "#contact", "menu": false, "sections": [{"type": "contact", "data": {"title": "Escribinos", "whatsapp": "+54 9 351 555 0101"}}]},
+    "items": [{"title": "Casa del lago", "kind": "Casa", "price": "$ 900.000", "facts": [{"title": "Dormitorios", "text": "3"}], "text": "…", "pics": [{"photo": "7 lago.jpg", "alt": "La casa vista desde el lago"}]}]}
+]
+\`\`\`
+
+- \`"in": "nosotros"\` puts a page inside another one, and in its submenu. \`"menu": false\` leaves a page out of the menu. \`#nosotros\` in a link opens that page. \`desc\` is what Google and its card say.
+- \`items\` makes a page for each thing of a kind (services, homes, courses), all with the same layout. They have the fields of \`item\`. \`each\` says what they share: \`layout\`, \`shape\`, \`btn\`, \`btnLink\`, whether they go in the submenu (\`menu\`), and the sections that come after every one of them.
+- A \`pages\` section draws a card for each page inside its page. On the home page, \`"fromLink": "#alquileres"\` with \`"max": "3"\` shows the first three of that group.
+- Put up to about ten items in one answer. If there are more, tell the person that they can add the rest in HTMLayer, by duplicating one.
+
 **Style.** editorial or classic: lawyers, writers, consultants. modern or grid: health, technology, services. friendly, notebook or pastel: children, languages, community. storybook: food, crafts, countryside. bold, neon or concrete: design, music, events. (Neon is yellow; with \`accent\` it can also be "#ffc72c", "#3dd9f0" or "#ff4f9a".) blueprint: architects, engineers. future: science fiction, games.
 
 **Photos.** The best one goes at the top. \`behind\` needs a wide photo with a calm area at the lower left, where the text goes; for a person or a tall photo use \`side\` with \`"shape": "tall"\`, or \`half\`, where it fills half of the screen. \`collage\` overlaps two or three photos (pic, pic2, pic3). \`running\` makes a short name cross the whole screen, over one wide photo. \`fade\` melts a wide photo into the page, under a centred title: landscapes and calm rooms. \`panel\` puts a wide photo in a rounded panel with up to three \`labels\`. \`tiles\` cuts three photos into tall shapes, beside a coloured tile with a short text (\`tile\`). A tall photo in a wide space loses the head, so use \`at\` between 10 and 30. In boxes, put a picture in all or in none. Use each photo once, and leave out the weak ones: HTMLayer keeps them at hand.
@@ -2615,7 +2834,7 @@ function readPlan(text){
   }
   let j; for (const x of pieces()) { const y = parse(x); if (isPlan(y)) { j = y; break; } j = j || y; }
   if (!j) throw new Error(tr("The plan is cut short or has a mistake. Ask the AI to write the whole plan again, in one block, and copy all of it."));
-  if (j.site && !j.sections) j = j.site; if (j.pages && !j.sections) j.sections = (j.pages[0] || {}).sections;
+  if (j.site && !j.sections) j = j.site; if (j.pages && !j.sections) { j.sections = (j.pages[0] || {}).sections; j.pages = j.pages.slice(1); }
   if (!Array.isArray(j.sections) || !j.sections.length) throw new Error(tr("There is no plan in that text. Copy the whole block that the AI wrote, from { to }."));
   return j;
 }
@@ -2646,11 +2865,21 @@ async function fromPlan(plan, photos){
     }
     return out;
   };
-  const list = []; for (const s of plan.sections) {
-    if (s && s.type === "contact") { const d = s.data && typeof s.data === "object" ? s.data : s; if (d.place && d.map == null) d.map = true; }
-    const b = s && SiteCreator.blocks[s.type]; if (!b) { notes.push(tr("The AI asked for a section that doesn’t exist, “{x}”. It was left out.", {x:s && s.type || "?"})); continue; }
-    if (b.pin && list.some(x => x.type === b.id)) continue;
-    list.push({id:words(s.id), type:b.id, tone:TONES[s.tone] ? s.tone : "plain", nav:words(s.nav), hidden:s.hidden === true, data:await fill(b.fields, s.data && typeof s.data === "object" ? s.data : s)});
+  const sections = async (from, inner) => {
+    const list = []; for (const s of Array.isArray(from) ? from : []) {
+      if (s && s.type === "contact") { const d = s.data && typeof s.data === "object" ? s.data : s; if (d.place && d.map == null) d.map = true; }
+      const b = s && SiteCreator.blocks[s.type]; if (!b) { notes.push(tr("The AI asked for a section that doesn’t exist, “{x}”. It was left out.", {x:s && s.type || "?"})); continue; }
+      if (b.pin && (inner || list.some(x => x.type === b.id))) continue;
+      list.push({id:words(s.id), type:b.id, tone:TONES[s.tone] ? s.tone : "plain", nav:words(s.nav), hidden:s.hidden === true, data:await fill(b.fields, s.data && typeof s.data === "object" ? s.data : s)});
+    }
+    return list;
+  };
+  const list = await sections(plan.sections), pages = [], itemFields = SiteCreator.blocks.item.fields, asPics = x => ({...x, pics:Array.isArray(x.pics) ? x.pics : x.pic ? [x.pic] : []});
+  for (const p of Array.isArray(plan.pages) ? plan.pages : []) {
+    if (!p || typeof p !== "object") continue; const q = {id:words(p.id) || slug(words(p.name)), name:words(p.name).trim() || words(p.id) || "…", desc:words(p.desc), in:words(p.in || p.parent), menu:p.menu !== false, hidden:p.hidden === true, sections:await sections(p.sections, true)};
+    if (!q.sections.length) q.sections = [{type:"title", tone:"plain", nav:"", data:{title:q.name}}, ...(p.items ? [{type:"pages", tone:"plain", nav:"", data:{}}] : [])];
+    if (p.each || p.items) { const e = p.each || {}; q.each = {menu:e.menu === true, look:await fill(itemFields.filter(f => f.common), e.look || e), sections:await sections(e.sections, true)}; q.items = []; for (const x of Array.isArray(p.items) ? p.items : []) if (x && typeof x === "object") q.items.push({id:words(x.id), desc:words(x.desc), hidden:x.hidden === true, ...await fill(itemFields, asPics(x))}); }
+    pages.push(q);
   }
   if (!list.some(x => !(SiteCreator.blocks[x.type].pin))) throw new Error(tr("There is no plan in that text. Copy the whole block that the AI wrote, from { to }."));
   Object.values(SiteCreator.blocks).filter(b => b.pin && !list.some(x => x.type === b.id)).forEach(b => list.push({id:"", type:b.id, tone:"plain", nav:"", hidden:false, data:{}}));
@@ -2661,7 +2890,7 @@ async function fromPlan(plan, photos){
   if (lost.length) notes.push(tr("These photos weren’t found, so their places are empty: {x}.", {x:lost.join(", ")}));
   if (rest.length) notes.push(tr(rest.length === 1 ? "One photo wasn’t used. It is in a hidden section, in case you want it." : "{n} photos weren’t used. They are in a hidden section, in case you want them.", {n:rest.length}));
   const mode = ["both", "both-dark", "light", "dark"].includes(plan.mode) ? plan.mode : "both";
-  return {notes, site:checked(fromTemplate({site:{name:words(plan.name).trim() || tr("My website"), desc:words(plan.desc), lang, style:style.id, accent:accent || style.accent, own:!!accent, mode, tint:TINTS.some(t => t[0] === plan.tint) ? plan.tint : "", motion:plan.motion !== false, sections:list}}))};
+  return {notes, site:checked(fromTemplate({site:{name:words(plan.name).trim() || tr("My website"), desc:words(plan.desc), lang, style:style.id, accent:accent || style.accent, own:!!accent, mode, tint:TINTS.some(t => t[0] === plan.tint) ? plan.tint : "", motion:plan.motion !== false, sections:list, ...(pages.length ? {pages} : {})}}))};
 }
 </script>
 
@@ -2675,7 +2904,9 @@ const $ = id => document.getElementById(id);
 const frame = $("frame");
 let site = null, sel = null, tab = "sections", adding = false, view = "computer", looking = false;
 let past = [], future = [], lastTag = null, dirty = false, openItem = "", pending = new Set();
-const secs = () => secsOf(site), secById = id => secs().find(s => s.id === id), nameOf = s => (blockOf(s) || {name:s.type}).name;
+let pg = null;                                                                // the page that is being edited
+const nowPage = () => pageOf(site, pg) || homeOf(site), many = () => site.pages.length > 1, isHome = () => nowPage() === homeOf(site), groupOf = p => p.entry ? pageOf(site, p.parent) : null;
+const secs = () => pageSecs(site, nowPage()), secById = id => secsOf(site).find(s => s.id === id), nameOf = s => (blockOf(s) || {name:s.type}).name;
 const icon = d => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg>";
 const I = {up:'<path d="M12 20V5M6 11l6-6 6 6"/>', down:'<path d="M12 4v15M6 13l6 6 6-6"/>', eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/>', off:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM4 20L20 4"/>',
   bin:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', twin:'<path d="M8 8h12v12H8zM4 16V4h12"/>', pen:'<path d="M4 20l1-5L16 4l4 4L9 19z"/>', plus:'<path d="M12 5v14M5 12h14"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>', grip:'<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/>', pic:'<path d="M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5"/>'};
@@ -2683,30 +2914,39 @@ const I = {up:'<path d="M12 20V5M6 11l6-6 6 6"/>', down:'<path d="M12 4v15M6 13l
 /* ================= CHANGING THE SITE ================= */
 // Every change goes through here, so that all of them can be undone. Typing in one place counts as one change
 function change(fn, tag = null, o = {}){
-  if (!tag || tag !== lastTag) { past.push(JSON.stringify({site, sel})); if (past.length > 120) past.shift(); }
-  lastTag = tag; future = []; fn(); dirty = true; refresh(o); keepDraft();
+  if (!tag || tag !== lastTag) { past.push(JSON.stringify({site, sel, pg})); if (past.length > 120) past.shift(); }
+  lastTag = tag; future = []; fn(); alike(o.id || sel); dirty = true; refresh(o); keepDraft();
+}
+// The same section on several pages ("twin"), and what the items of a group have in common
+function alike(id){
+  const s = id && secById(id); if (!s) return;
+  if (s.twin) secsOf(site).forEach(x => { if (x !== s && x.twin === s.twin) x.data = copy(s.data); });
+  const p = s.type === "item" && site.pages.find(p => p.entry && p.sections[0] === s), g = p && groupOf(p); if (!g) return;
+  COMMON().forEach(k => g.each.look[k] = s.data[k]); g.each.look.tone = s.tone; kidsOf(site, g.id).forEach(q => { if (!q.entry || q === p) return; const y = q.sections[0]; COMMON().forEach(k => y.data[k] = s.data[k]); y.tone = s.tone; });
 }
 function step(from, to){
-  if (!from.length) return; endEdit(true); to.push(JSON.stringify({site, sel})); const x = JSON.parse(from.pop()); site = x.site; sel = secById(sel) ? sel : x.sel; if (!secById(sel)) sel = null; lastTag = null; dirty = true; refresh(); keepDraft();
+  if (!from.length) return; endEdit(true); to.push(JSON.stringify({site, sel, pg})); const x = JSON.parse(from.pop()), was = pg; site = x.site; if (x.pg !== pg && pageOf(site, x.pg)) pg = x.pg; if (!pageOf(site, pg)) pg = homeOf(site).id; if (pg !== was) freshPage(); if (tab === "pages" && !many()) tab = "sections"; const here = i => secs().some(s => s.id === i); sel = here(sel) ? sel : x.sel; if (!here(sel)) sel = null; lastTag = null; dirty = true; refresh(); keepDraft();
 }
 let draftTimer; const keepDraft = () => { clearTimeout(draftTimer); draftTimer = setTimeout(() => Draft.save(site), 900); };
 function write(id, path, v, tag, o){
-  change(() => { if (path[0] === "@") site[path.slice(1)] = v; else setAt(secById(id).data, path, v); }, tag, o);
+  change(() => { if (path[0] === "@") site[path.slice(1)] = v; else setAt(secById(id).data, path, v); }, tag, {...o, id});
 }
 const read = (id, path) => path[0] === "@" ? site[path.slice(1)] : getAt(secById(id).data, path);
 function select(id, o = {}){ const was = sel; sel = id; if (was !== id) openItem = ""; if (adding || tab !== "sections" || was !== id || o.force) { adding = false; tab = "sections"; refresh({keepPage:true}); } if (o.show) showOnPage(id); place(); }
 
-const midSecs = () => secs().filter(s => !(blockOf(s) || {}).pin);
-function insertAt(sec, before){ const L = secs(); let i = before ? L.findIndex(s => s.id === before) : -1; if (i < 0) { i = L.findIndex(s => (blockOf(s) || {}).pin === "bottom"); if (i < 0) i = L.length; } L.splice(i, 0, sec); }
-function moveSec(id, before){ if (id === before) return; change(() => { const L = secs(), s = L.splice(L.findIndex(x => x.id === id), 1)[0]; insertAt(s, before); }); }
-function nudge(id, by){ const L = midSecs(), i = L.findIndex(s => s.id === id), j = i + by; if (j < 0 || j >= L.length) return; moveSec(id, by < 0 ? L[j].id : (L[j + 1] || {}).id); showOnPage(id); }
+const midSecs = () => secs().filter(s => !pinOf(s)), fixed = s => !!pinOf(s) || nowPage().entry && nowPage().sections.includes(s);      // the item of a page like the others stays first
+const looseSecs = () => secs().filter(s => !fixed(s)), holder = id => holdersOf(site).find(L => L.some(s => s.id === id));
+const mainList = () => nowPage().entry ? groupOf(nowPage()).each.sections : nowPage().sections;                                // where a new section of this page goes
+function insertAt(sec, before){ const L = mainList(), to = before && secs().find(s => s.id === before); let i = to ? L.indexOf(to) : -1; if (i < 0) { i = to && fixed(to) && pinOf(to) !== "bottom" ? 0 : L.findIndex(s => pinOf(s) === "bottom"); if (i < 0) i = L.length; } L.splice(i, 0, sec); }
+function moveSec(id, before){ if (id === before) return; change(() => { const L = holder(id), s = L.splice(L.findIndex(x => x.id === id), 1)[0]; insertAt(s, before); }); }
+function nudge(id, by){ const L = looseSecs(), i = L.findIndex(s => s.id === id), j = i + by; if (j < 0 || j >= L.length) return; moveSec(id, by < 0 ? L[j].id : (L[j + 1] || {}).id); showOnPage(id); }
 function addSec(type, before, data){
   const s = newSection(type); if (data) Object.assign(s.data, data);
-  if (before === undefined) { const L = midSecs(), i = L.findIndex(x => x.id === sel); before = i >= 0 ? (L[i + 1] || {}).id : (secById(sel) || {}).type === "header" ? (L[0] || {}).id : null; }
+  if (before === undefined) { const L = looseSecs(), i = L.findIndex(x => x.id === sel); before = i >= 0 ? (L[i + 1] || {}).id : fixed(secById(sel) || {}) && pinOf(secById(sel)) !== "bottom" ? (L[0] || {}).id : null; }
   change(() => { insertAt(s, before); sel = s.id; adding = false; openItem = ""; tab = "sections"; }); showOnPage(s.id); return s;
 }
-function dropSec(id){ const s = secById(id), L = midSecs(), i = L.findIndex(x => x.id === id), next = L[i + 1] || L[i - 1]; change(() => { secs().splice(secs().indexOf(s), 1); if (sel === id) sel = next ? next.id : null; }); say(tr("{x} deleted.", {x:tr(nameOf(s))}), "Undo", () => step(past, future)); }
-function twinSec(id){ const L = secs(), i = L.findIndex(s => s.id === id), s = {...copy(L[i]), id:newId(), nav:""}; change(() => { L.splice(i + 1, 0, s); sel = s.id; }); showOnPage(s.id); }
+function dropSec(id){ const s = secById(id), L = midSecs(), i = L.findIndex(x => x.id === id), next = L[i + 1] || L[i - 1]; change(() => { const H = holder(id); H.splice(H.indexOf(s), 1); if (sel === id) sel = next ? next.id : null; }); say(tr("{x} deleted.", {x:tr(nameOf(s))}), "Undo", () => step(past, future)); }
+function twinSec(id){ const L = holder(id), i = L.findIndex(s => s.id === id), s = {...copy(L[i]), id:newId(), nav:""}; delete s.twin; change(() => { L.splice(i + 1, 0, s); sel = s.id; }); showOnPage(s.id); }
 // Things inside a section: boxes, slides, questions…
 const listOf = path => path.replace(/\.\d+$/, ""), placeOf = path => +path.match(/\d+$/)[0];
 const itemsField = (sec, k) => blockOf(sec).fields.find(f => f.kind === "items" && f.k === k);
@@ -2717,28 +2957,133 @@ function dropItem(id, path){ const f = itemsField(secById(id), listOf(path)); ch
 function refresh(o = {}){
   $("undo").disabled = !past.length; $("redo").disabled = !future.length; $("siteName").textContent = plain(site.name);
   document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === tab));
-  $("upper").hidden = $("addrow").hidden = tab !== "sections"; $("add").textContent = tr(adding ? "Close" : "+ Add a section"); $("add").setAttribute("aria-expanded", adding);
-  drawRows(); if (!o.keepPanel) drawPanel(); if (!o.keepPage) syncPage();
+  document.querySelector("[data-tab=pages]").hidden = !many() && tab !== "pages"; $("upper").hidden = $("addrow").hidden = tab === "design"; $("add").textContent = tr(adding ? "Close" : tab === "pages" ? "+ Add a page" : "+ Add a section"); $("add").setAttribute("aria-expanded", adding); $("addPage").hidden = many() || tab === "pages";
+  drawWhere(); tab === "pages" ? drawTree() : drawRows(); if (!o.keepPanel) drawPanel(); if (!o.keepPage) syncPage();
 }
 
 /* ================= THE LIST ================= */
 function drawRows(){
-  const mid = midSecs();
+  const mid = looseSecs(), group = groupOf(nowPage());
   $("rows").innerHTML = secs().map(s => {
-    const b = blockOf(s) || {}, i = mid.indexOf(s), on = s.id === sel, label = plain(s.data.title) || "";
-    return '<li data-row="' + s.id + '" class="' + (on ? "on " : "") + (s.hidden ? "off " : "") + (b.pin ? "pinned" : "") + '"' + (b.pin ? "" : ' draggable="true"') + ">" + (b.pin ? '<span class="grip"></span>' : '<svg class="i grip" viewBox="0 0 24 24" aria-hidden="true">' + I.grip + "</svg>") +
+    const b = blockOf(s) || {}, i = mid.indexOf(s), on = s.id === sel, pin = fixed(s), label = plain(s.data.title) || "";
+    return '<li data-row="' + s.id + '" class="' + (on ? "on " : "") + (s.hidden ? "off " : "") + (pin ? "pinned" : "") + '"' + (pin ? "" : ' draggable="true"') + ">" + (pin ? '<span class="grip"></span>' : '<svg class="i grip" viewBox="0 0 24 24" aria-hidden="true">' + I.grip + "</svg>") +
       '<button class="name" data-a="sel" aria-pressed="' + on + '">' + esc(nameOf(s)) + (label && !b.pin ? "<small data-own>" + esc(label) + "</small>" : "") + "</button>" +
-      (on && !b.pin ? '<button class="ico" data-a="up" aria-label="Move up"' + (i ? "" : " disabled") + ">" + icon(I.up) + '</button><button class="ico" data-a="down" aria-label="Move down"' + (i < mid.length - 1 ? "" : " disabled") + ">" + icon(I.down) + "</button>" : "") +
-      '<button class="ico" data-a="hide" aria-label="' + esc(tr(s.hidden ? "Show {x}" : "Hide {x}", {x:tr(nameOf(s))})) + '" title="' + (s.hidden ? "Show" : "Hide") + '">' + icon(s.hidden ? I.off : I.eye) + "</button></li>";
+      (group && !b.pin && !pin ? '<span class="count">' + tr("on all of them") + "</span>" : "") + (on && !pin ? '<button class="ico" data-a="up" aria-label="Move up"' + (i ? "" : " disabled") + ">" + icon(I.up) + '</button><button class="ico" data-a="down" aria-label="Move down"' + (i < mid.length - 1 ? "" : " disabled") + ">" + icon(I.down) + "</button>" : "") +
+      (pin && !b.pin ? "" : '<button class="ico" data-a="hide" aria-label="' + esc(tr(s.hidden ? "Show {x}" : "Hide {x}", {x:tr(nameOf(s))})) + '" title="' + (s.hidden ? "Show" : "Hide") + '">' + icon(s.hidden ? I.off : I.eye) + "</button>") + "</li>";
   }).join("");
   localize($("rows")); const li = $("rows").querySelector(".on"); if (li) li.scrollIntoView({block:"nearest"});
 }
 $("rows").addEventListener("click", e => {
-  const b = e.target.closest("[data-a]"), li = e.target.closest("li"); if (!li) return; const id = li.dataset.row, a = b ? b.dataset.a : "sel";
+  const b = e.target.closest("[data-a]"), li = e.target.closest("li"); if (!li) return; if (li.dataset.pg) { treeClick(li.dataset.pg, b ? b.dataset.a : "sel"); return; } const id = li.dataset.row, a = b ? b.dataset.a : "sel";
   if (a === "sel") select(id, {show:true, force:true}); else if (a === "up") nudge(id, -1); else if (a === "down") nudge(id, 1);
   else if (a === "hide") change(() => { const s = secById(id); s.hidden = !s.hidden; });
 });
-$("add").onclick = () => { adding = !adding; drawPanel(); refresh({keepPage:true}); };
+$("add").onclick = () => { adding = !adding; addInto = ""; drawPanel(); refresh({keepPage:true}); };
+$("addPage").onclick = () => { tab = "pages"; adding = true; addInto = ""; refresh({keepPage:true}); };
+
+/* ================= THE PAGES ================= */
+let addInto = "";                                                            // the page that a new page goes inside of
+const treeOf = () => { const out = [], walk = (id, d) => kidsOf(site, id).forEach(p => { out.push({p, d}); if (d < 12) walk(p.id, d + 1); }); out.push({p:homeOf(site), d:0}); walk(homeOf(site).id, 0); return out; };
+function freshPage(){ endEdit(true); openItem = ""; hov = {}; if (fdoc) fdoc.defaultView.scrollTo({top:0, behavior:"instant"}); }
+function goPage(id, o = {}){
+  const p = pageOf(site, id); if (!p) return; const was = pg; if (was !== id) { freshPage(); pg = id; lastTag = null; const f = midSecs()[0]; sel = f ? f.id : null; } if (o.tab) { tab = o.tab; adding = false; }
+  refresh(); if (looking && was !== id && fdoc && hasMotion(site)) { last = {}; fdoc.getElementById("page").innerHTML = ""; syncPage(); fdoc.defaultView.appear(); }
+}
+const pageOptions = (now, skip) => treeOf().filter(x => !(skip && skip(x.p))).map(({p, d}) => '<option data-own value="' + p.id + '"' + (p.id === now ? " selected" : "") + ">" + "\u00a0".repeat(d * 4) + esc(pageName(site, p) || "…") + "</option>").join("");
+function drawWhere(){                                                        // above the sections: which page this is
+  const W = $("where"); W.hidden = !many() || tab !== "sections"; if (W.hidden) return; const html = '<select aria-label="' + tr("Page") + '" id="wherePage">' + pageOptions(nowPage().id) + "</select>"; if (W._h !== html) { W.innerHTML = W._h = html; } $("wherePage").value = nowPage().id;
+}
+$("where").addEventListener("change", e => goPage(e.target.value));
+function drawTree(){                                                         // the items of a group are only listed while you are in that group
+  const now = nowPage(), open = now.entry ? now.parent : now.id, sib = p => kidsOf(site, p.parent || homeOf(site).id);
+  $("rows").innerHTML = treeOf().filter(x => !x.p.entry || x.p.parent === open).map(({p, d}) => {
+    const home = p === homeOf(site), on = p === now, S = home ? [] : sib(p), i = S.indexOf(p), n = p.each && p.id !== open ? kidsOf(site, p.id).filter(k => k.entry).length : 0;
+    return '<li data-pg="' + p.id + '" class="sub' + Math.min(3, d) + (on ? " on" : "") + (published(site, p) ? "" : " off") + (home ? " pinned" : "") + '"' + (home ? "" : ' draggable="true"') + ">" + (home ? '<span class="grip"></span>' : '<svg class="i grip" viewBox="0 0 24 24" aria-hidden="true">' + I.grip + "</svg>") + '<button class="name" data-a="sel" aria-pressed="' + on + '" data-own>' + esc(pageName(site, p) || "…") + "</button>" + (n ? '<span class="count" data-own>' + n + "</span>" : "") +
+      (on && !home ? '<button class="ico" data-a="up" aria-label="Move up"' + (i ? "" : " disabled") + ">" + icon(I.up) + '</button><button class="ico" data-a="down" aria-label="Move down"' + (i < S.length - 1 ? "" : " disabled") + ">" + icon(I.down) + "</button>" : "") +
+      (home ? "" : '<button class="ico" data-a="hide" aria-label="' + esc(tr(p.hidden ? "Show {x}" : "Hide {x}", {x:pageName(site, p)})) + '" title="' + (p.hidden ? "Show" : "Hide") + '">' + icon(p.hidden ? I.off : I.eye) + "</button>") + "</li>";
+  }).join(""); localize($("rows")); const li = $("rows").querySelector(".on"); if (li) li.scrollIntoView({block:"nearest"});
+}
+function treeClick(id, a){
+  const p = pageOf(site, id); if (a === "hide") change(() => p.hidden = !p.hidden); else if (a === "sel") goPage(id, {tab:"pages"});
+  else { const S = kidsOf(site, p.parent || homeOf(site).id), i = S.indexOf(p), to = S[i + (a === "up" ? -1 : 1)]; if (to) movePage(id, to.id, a === "up" ? "before" : "after"); }
+}
+const insideOf = (p, id) => { for (let i = 0; p && i < 20; i++) { if (p.id === id) return true; p = p.parent && pageOf(site, p.parent); } return false; };
+function canMove(id, to, how){                                               // an item only moves among the ones of its group, and a page never goes inside itself
+  const p = pageOf(site, id), t = pageOf(site, to); if (!p || !t || p === t || insideOf(t, id)) return false; if (p.entry) return !!t.entry && t.parent === p.parent && how !== "into";
+  return t === homeOf(site) ? how === "after" : how === "into" ? !t.entry : !t.entry;
+}
+function movePage(id, to, how){
+  if (!canMove(id, to, how)) return; change(() => { const L = site.pages, p = L.splice(L.findIndex(x => x.id === id), 1)[0], t = pageOf(site, to), home = homeOf(site); if (!p.entry) p.parent = how === "into" ? t.id : t === home ? "" : t.parent || ""; let i = L.indexOf(t); if (how !== "before" || t === home) i = how === "into" ? L.length : i + 1; L.splice(i, 0, p); });
+}
+const freeName = (name, o) => { const all = site.pages.filter(p => p !== o).map(p => pageName(site, p)); let n = 2, x = name; while (all.includes(x)) x = name + " " + n++; return x; };
+// The contact of the home page is the same on every page, so an address or a number is changed only once
+function sameContact(s){ const c = homeOf(site).sections.find(x => x.type === "contact"); if (s.type !== "contact" || !c) return s; c.twin = c.twin || "t" + newId(); return {...s, twin:c.twin, data:copy(c.data)}; }
+function addPage(kind, parent = "", o = {}){
+  const f = SiteCreator.formats.find(x => x.id === kind), make = L => (L || []).map(x => sameContact({id:newId(), type:x[0], data:tAll(copy(x[1])), tone:x[2] || "plain", nav:""})), name = freeName(o.name || tr(f.title)), p = {id:newPageId(), name, parent, menu:true, desc:"", file:"", hidden:false}; let moved = false;
+  change(() => {
+    p.sections = make(f.sections); const t = p.sections.find(s => s.type === "title"); if (t) t.data.title = name; if (f.each) { const S = make(f.each.sections), c = S.find(s => s.type === "contact"); p.each = {menu:!!f.each.menu, look:tAll(copy(f.each.look)), sections:S}; if (c && p.each.look.btnLink === "#contact") p.each.look.btnLink = "#" + c.id; }
+    homeOf(site).sections.forEach(s => { if (!parent && !pinOf(s) && plain(s.nav) && slug(s.nav) === slug(name)) { s.nav = ""; moved = true; } });      // the page takes the place that its section had in the menu
+    site.pages.push(p); (f.items || []).forEach(x => site.pages.push(entryOf(p, tAll(copy(x))))); freshPage(); pg = p.id; tab = "pages"; adding = false; sel = p.sections[0].id;
+  }); if (moved) say(tr("“{x}” in the menu opens this page now. The section is still on the home page.", {x:name})); const n = $("g-name"); if (n) { n.focus(); n.select(); }
+}
+const entryOf = (g, data) => ({id:newPageId(), name:"", parent:g.id, entry:true, menu:true, desc:"", file:"", hidden:false, sections:[{id:newId(), type:"item", tone:g.each.look.tone || "plain", nav:"", data:{...copy(g.each.look), tone:undefined, ...data}}]});
+function addEntry(gid){                                                      // the new one starts with the names of the facts of the last one
+  const g = pageOf(site, gid), like = kidsOf(site, gid).filter(p => p.entry).pop(), d = like ? like.sections[0].data : {}, e = entryOf(g, {title:freeName(tr("New one")), kind:d.kind || "", price:"", text:"", pics:[], facts:(d.facts || []).map(x => ({title:x.title, text:""}))});
+  change(() => { site.pages.push(e); freshPage(); pg = e.id; tab = "sections"; adding = false; sel = e.sections[0].id; }); const n = $("f-title"); if (n) { n.focus(); n.select(); }
+}
+function twinPage(id){                                                       // a copy with another name. What was the same section in several places goes on being it
+  const p = pageOf(site, id), x = copy(p), ids = {}, name = freeName(pageName(site, p)); x.id = newPageId(); x.file = ""; const fresh = L => L.forEach(s => { ids[s.id] = newId(); s.id = ids[s.id]; }); fresh(x.sections); if (x.each) fresh(x.each.sections);
+  const relink = d => { if (d && typeof d === "object") Object.keys(d).forEach(k => { if (typeof d[k] === "string" && /link$/i.test(k) && ids[d[k].slice(1)]) d[k] = "#" + ids[d[k].slice(1)]; else relink(d[k]); }); }; x.sections.forEach(s => relink(s.data)); if (x.each) { relink(x.each.look); x.each.sections.forEach(s => relink(s.data)); }
+  setName(x, name); change(() => { site.pages.splice(site.pages.indexOf(p) + 1, 0, x); freshPage(); pg = x.id; tab = "pages"; sel = x.sections[0] ? x.sections[0].id : null; }); const n = $("g-name"); if (n) { n.focus(); n.select(); }
+}
+function setName(p, name){ if (p.entry) { p.sections[0].data.title = name; return; } const t = p.sections.find(s => s.type === "title"); if (t && plain(t.data.title) === plain(p.name)) t.data.title = name; p.name = name; }
+function dropPage(id){
+  const p = pageOf(site, id), gone = site.pages.filter(x => insideOf(x, id)), name = pageName(site, p), S = kidsOf(site, p.parent || homeOf(site).id), i = S.indexOf(p), next = S[i + 1] || S[i - 1] || pageOf(site, p.parent) || homeOf(site);
+  change(() => { site.pages = site.pages.filter(x => !gone.includes(x)); freshPage(); pg = next.id; const f = midSecs()[0]; sel = f ? f.id : null; if (!many()) tab = "sections"; });
+  say(gone.length > 1 ? tr("“{x}” and the {n} pages inside it were deleted.", {x:name, n:gone.length - 1}) : tr("Page deleted: {x}.", {x:name}), "Undo", () => step(past, future));
+}
+// "Give it its own page": the section goes to a new page, and here stays a short version with a button
+function ownPage(id){
+  const s = secById(id), name = freeName(plain(s.nav) || plain(s.data.title) || tr(nameOf(s))), p = {id:newPageId(), name, parent:isHome() ? "" : nowPage().id, menu:true, desc:"", file:"", hidden:false}, back = pg;
+  change(() => {
+    let pic = null; shownPics(s, site, v => { if (!pic && (v.p || v.art)) pic = v; }); const d = copy(s.data), first = plain(d.text) ? String(d.text).split(/\n\s*\n/)[0] : (d.items || []).slice(0, 4).map(x => plain(x.title)).filter(Boolean).map(x => "- " + x).join("\n"), head = {title:plain(d.title) || name, text:""};
+    if (s.type === "contact") { s.twin = s.twin || "t" + newId(); s.nav = ""; p.sections = [{id:newId(), type:"title", tone:"plain", nav:"", data:{...head, layout:"none"}}, {...copy(s), id:newId()}]; }
+    else {
+      if ("title" in d) d.title = ""; if (d.title2) { head.title2 = d.title2; d.title2 = ""; } p.sections = [{id:newId(), type:"title", tone:"plain", nav:"", data:{...head, layout:"none"}}, {id:newId(), type:s.type, tone:s.tone === "soft" ? "plain" : s.tone, nav:"", data:d}, sameContact({id:newId(), type:"contact", tone:"soft", nav:"", data:{}})].filter(x => x.type !== "contact" || x.twin);
+      Object.assign(s, {type:pic ? "duo" : "text", nav:"", data:{title:head.title, text:first, btn:tr("Read more"), btnLink:"#" + p.id, layout:pic ? "left" : "split", ...(pic ? {pic:copy(pic), shape:"wide"} : {})}}); delete s.twin;
+    }
+    site.pages.push(p);
+  }); say(tr("“{x}” has its own page now. Here there is a short version.", {x:name}), "See the page", () => goPage(p.id)); if (pg !== back) goPage(back);
+}
+function pageHtml(){                                                         // the panel of the Pages tab
+  if (adding) return '<div class="head"><h2>' + (addInto ? esc(tr("A page inside {x}", {x:pageName(site, pageOf(site, addInto))})) : "Add a page") + '</h2></div><p class="soft small">It has the same menu, footer and design as the rest.</p><div class="kinds">' + SiteCreator.formats.map(f => '<button data-format="' + f.id + '">' + icon(f.icon) + "<b>" + esc(f.name) + "</b><span>" + esc(f.about) + "</span></button>").join("") + "</div>" + (many() ? '<p class="hint">To make one like a page you already have, choose it in the list and use Duplicate.</p>' : "");
+  const p = nowPage(), home = p === homeOf(site), g = groupOf(p), T = (k, label, v, hint, ph) => '<div class="f"><div class="l"><label for="g-' + k + '">' + label + '</label></div><input type="text" id="g-' + k + '" data-g="' + k + '" value="' + esc(v) + '" placeholder="' + esc(ph || "") + '">' + (hint ? '<p class="hint">' + hint + "</p>" : "") + "</div>";
+  const kids = p => kidsOf(site, p.id).length ? '<ul class="kids">' + kidsOf(site, p.id).map(k => '<li><button class="name" data-goto="' + k.id + '" data-own>' + esc(pageName(site, k) || "…") + "</button></li>").join("") + "</ul>" : "";
+  if (home) return '<div class="head"><h2>Home</h2></div><p class="soft">The first page, where people arrive. Its sections are in the Sections tab.</p><p class="soft" style="margin-top:10px">The pages below share its menu and its footer.</p>';
+  return '<div class="head"><h2 data-own>' + esc(pageName(site, p) || "…") + '</h2><span style="display:flex"><button class="ico" data-pgdo="twin" aria-label="Duplicate" title="Duplicate">' + icon(I.twin) + '</button><button class="ico" data-pgdo="del" aria-label="Delete" title="Delete">' + icon(I.bin) + "</button></span></div>" +
+    '<button class="btn quiet" data-pgdo="edit" style="margin-top:8px">Edit its sections</button>' + T("name", "Name", p.entry ? p.sections[0].data.title : p.name) +
+    (g ? '<p class="shared">' + esc(tr("It is one of the pages of “{x}”.", {x:pageName(site, g)})) + ' <button class="lnk under" data-goto="' + g.id + '">See the group</button></p>' : '<div class="f"><div class="l"><label for="g-parent">Inside of</label></div><select id="g-parent" data-g="parent"><option value="">None</option>' + pageOptions(p.parent, x => x === homeOf(site) || x.entry || insideOf(x, p.id)) + '</select></div><label class="check"><input type="checkbox" data-g="menu"' + (p.menu !== false ? " checked" : "") + ">In the menu</label>") +
+    (p.each ? '<label class="check" style="margin-top:0"><input type="checkbox" data-g="each"' + (p.each.menu ? " checked" : "") + ">Its pages too, in a submenu</label>" : "") +
+    T("desc", "One line about it", p.desc, "Google shows it, and so does the card of the page.", cardOf(site, {...p, desc:""}).text) + '<div class="f"><div class="l"><label for="g-file">Its address</label></div><div class="addr"><input type="text" id="g-file" data-g="file" value="' + esc(p.file) + '" placeholder="' + esc((linksOf(site).files[p.id] || "").replace(/\.html$/, "")) + '"><span>.html</span></div></div>' +
+    (g ? '<button class="lnk under" data-pgdo="like" style="padding-left:0;margin-top:10px">Add another one like this</button>' : '<div class="f"><div class="l"><span>Pages inside it</span></div>' + kids(p) + (p.each ? '<button class="lnk under" data-pgdo="like" style="padding-left:0">Add another one</button>' : '<button class="lnk under" data-pgdo="in" style="padding-left:0">Add a page inside it</button>') + "</div>");
+}
+// The order of the menu, in the panel of the menu
+const menuHtml = () => { const M = menuOf(site); return M.length < 2 ? "" : '<div class="f"><div class="l"><span>Order of the menu</span></div><ul class="kids">' + M.map((x, i) => '<li><span class="name" style="line-height:42px" data-own>' + esc(x.label) + '</span><button class="ico" data-menu="' + i + ',-1" aria-label="Move up"' + (i ? "" : " disabled") + ">" + icon(I.up) + '</button><button class="ico" data-menu="' + i + ',1" aria-label="Move down"' + (i < M.length - 1 ? "" : " disabled") + ">" + icon(I.down) + "</button></li>").join("") + "</ul>" + (M.length > 6 ? '<p class="hint">The menu is getting long. A page can go inside another one, and then it is in a submenu.</p>' : "") + "</div>"; };
+// Under the fields of a section: where else it is, and its own page
+function placesHtml(s){
+  const g = groupOf(nowPage()), n = s.twin ? secsOf(site).filter(x => x.twin === s.twin).length : 0; let html = "";
+  if (g && nowPage().sections.includes(s)) html += '<p class="shared">' + esc(tr("The button and the look of the pictures are the same on all the pages of “{x}”.", {x:pageName(site, g)})) + "</p>";
+  else if (g && !pinOf(s)) html += '<p class="shared">' + esc(tr("This section is on all the pages of “{x}”.", {x:pageName(site, g)})) + "</p>";
+  if (n > 1) html += '<p class="shared">' + esc(tr("This section is in {n} places, and what you change here changes in all of them.", {n})) + ' <button class="lnk under" data-pgdo="alone">Make this one independent</button></p>';
+  if (pinOf(s) && many()) html += '<p class="shared">It is the same on all the pages.</p>'; return html;
+}
+const canOwn = s => !nowPage().entry && !pinOf(s) && !/^(hero|title|pages|item|picture|video)$/.test(s.type) && !(s.type === "contact" && !isHome());
+$("rows").addEventListener("dragstart", e => { const li = e.target.closest("li[data-pg][draggable]"); if (!li) return; drag = {kind:"page", id:li.dataset.pg}; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", " "); setTimeout(() => li.classList.add("gone")); });
+$("rows").addEventListener("dragover", e => {
+  if (!drag || drag.kind !== "page") return; const li = e.target.closest("li[data-pg]"); if (!li) return; clearDrop(); const r = li.getBoundingClientRect(), y = (e.clientY - r.top) / r.height, how = y < .28 ? "before" : y > .72 ? "after" : "into", t = li.dataset.pg, ok = [how, y < .5 ? "before" : "after"].find(h => canMove(drag.id, t, h)); if (!ok) return;
+  e.preventDefault(); li.classList.add(ok); drop = {to:t, how:ok};
+});
+$("rows").addEventListener("drop", e => { if (!drag || drag.kind !== "page" || !drop) return; e.preventDefault(); const d = drag, D = drop; endDrag(); movePage(d.id, D.to, D.how); });
 
 /* ================= THE PANEL ================= */
 // The name of a box, a price or a picture in the panel: the first words it has
@@ -2755,9 +3100,11 @@ function fieldHtml(id, f, base, d){
   if (f.kind === "check") return '<label class="check"><input type="checkbox"' + at + (v ? " checked" : "") + ">" + esc(f.label) + "</label>";
   if (f.kind === "choice") { const now = f.options.some(o => o[0] === v) ? v : f.options[0][0]; return wrap("<select" + at + ">" + f.options.map(o => '<option value="' + o[0] + '"' + (o[0] === now ? " selected" : "") + ">" + esc(o[1]) + "</option>").join("") + "</select>"); }
   if (f.kind === "pic") { const has = v && picSource(site)(v); return (f.extra ? "<div>" : '<div class="f"><div class="l"><span>' + esc(f.label) + "</span></div>") + '<button type="button" class="picf' + (f.logo ? " logo" : "") + (f.extra ? " less night" : "") + '" data-pick="' + p + '"><i' + bgOf(v) + ">" + (has ? "" : icon(I.plus)) + "</i><span>" + (f.extra ? esc(f.label) : has ? v.art ? "Example picture. Change it" : "Change it" : f.logo ? "Add your logo" : "Add a picture") + (f.extra ? "" : '<br><span class="soft small">Or drop one here</span>') + "</span></button></div>"; }
+  if (f.kind === "from") { const G = treeOf().filter(x => x.p !== homeOf(site) && kidsOf(site, x.p.id).length || x.p.each).map(x => x.p); return wrap("<select" + at + '><option value="">' + esc(isHome() ? "All the pages of the menu" : "The ones inside this page") + "</option>" + G.map(p => '<option data-own value="#' + p.id + '"' + (v === "#" + p.id ? " selected" : "") + ">" + esc(tr("The ones inside {x}", {x:pageName(site, p)})) + "</option>").join("") + '<option value="all"' + (v === "all" ? " selected" : "") + ">All the pages of the site</option></select>"); }
   if (f.kind === "link") {
-    const list = midSecs().filter(s => !s.hidden && s.id !== id), sec = String(v || "")[0] === "#" ? v.slice(1) : "", other = !sec && (v || linkOpen === id + p);
-    return wrap("<select" + at + ' data-link=""><option value="">Nothing yet</option>' + list.map(s => '<option value="#' + s.id + '"' + (sec === s.id ? " selected" : "") + (plain(s.nav) || plain(s.data.title) ? " data-own" : "") + ">" + esc(plain(s.nav) || plain(s.data.title) || nameOf(s)) + "</option>").join("") + '<option value="?"' + (other ? " selected" : "") + ">A web address, email or phone</option></select>" +
+    const list = midSecs().filter(s => !s.hidden && s.id !== id), sec = String(v || "")[0] === "#" ? v.slice(1) : "", other = !sec && (v || linkOpen === id + p), away = isHome() ? [] : homeOf(site).sections.filter(s => !s.hidden && !pinOf(s) && plain(s.nav)), op = s => '<option data-own value="#' + s.id + '"' + (sec === s.id ? " selected" : "") + ">" + esc(plain(s.nav)) + "</option>", G = (name, x) => x ? '<optgroup label="' + tr(name) + '">' + x + "</optgroup>" : "";
+    const inPages = many() ? G("Pages", treeOf().map(({p, d}) => '<option data-own value="#' + p.id + '"' + (sec === p.id ? " selected" : "") + ">" + "\u00a0".repeat(d * 4) + esc(pageName(site, p) || "…") + "</option>").join("")) + G("On the home page", away.map(op).join("")) : "", lead = many() ? '<optgroup label="' + tr("On this page") + '">' : "";
+    return wrap("<select" + at + ' data-link=""><option value="">Nothing yet</option>' + (list.length ? lead : "") + list.map(s => '<option value="#' + s.id + '"' + (sec === s.id ? " selected" : "") + (plain(s.nav) || plain(s.data.title) ? " data-own" : "") + ">" + esc(plain(s.nav) || plain(s.data.title) || nameOf(s)) + "</option>").join("") + (list.length && many() ? "</optgroup>" : "") + inPages + '<option value="?"' + (other ? " selected" : "") + ">A web address, email or phone</option></select>" +
       (other ? '<input type="text" style="margin-top:6px" data-p="' + p + '" aria-label="Address" value="' + esc(v) + '" placeholder="https://…">' : ""));
   }
   if (f.kind === "items") return '<div class="f"><div class="l"><span>' + esc(f.label) + '</span></div><div class="its">' + (v || []).map((x, i) => {
@@ -2774,23 +3121,25 @@ const ACCENTS = ["#1d4f91", "#0f6b75", "#1d5a49", "#5f6b1f", "#8a4a22", "#c2371d
 function drawPanel(){
   const P = $("panel"), y = P.scrollTop, was = P.dataset.of; let html = "", of = tab;
   if (tab === "design") html = designHtml();
-  else if (adding) { of = "add"; html = '<div class="head"><h2>Add a section</h2></div><p class="soft small">Click one, or drag it to its place on the page.</p><div class="kinds">' + Object.values(SiteCreator.blocks).filter(b => !b.pin).map(b => '<button draggable="true" data-kind="' + b.id + '">' + icon(b.icon) + "<b>" + esc(b.name) + "</b><span>" + esc(b.about || "") + "</span></button>").join("") + "</div>"; }
+  else if (tab === "pages") { of = "p" + nowPage().id + (adding ? "+" : ""); html = pageHtml(); }
+  else if (adding) { of = "add"; html = '<div class="head"><h2>Add a section</h2></div><p class="soft small">Click one, or drag it to its place on the page.</p><div class="kinds">' + Object.values(SiteCreator.blocks).filter(b => !b.pin && (!b.only || many()) && !(b.id === "title" && isHome())).map(b => '<button draggable="true" data-kind="' + b.id + '">' + icon(b.icon) + "<b>" + esc(b.name) + "</b><span>" + esc(b.about || "") + "</span></button>").join("") + "</div>"; }
   else {
     const s = sel && secById(sel), b = s && blockOf(s); of = "s" + sel;
     if (!s) html = '<p class="soft">Click a section in the list or on the page to change it.</p>';
     else {
       const T = tones(SiteCreator.styles[site.style], site.accent, startMode(site) === "dark"); if (T.open && b && b.opening && s.data.layout !== "behind") T.plain = T.open;
-      html = '<div class="head"><h2>' + esc(nameOf(s)) + "</h2>" + (b && b.pin ? "" : '<span style="display:flex"><button class="ico" data-sec="twin" aria-label="Duplicate" title="Duplicate">' + icon(I.twin) + '</button><button class="ico" data-sec="del" aria-label="Delete" title="Delete">' + icon(I.bin) + "</button></span>") + "</div>" +
+      html = '<div class="head"><h2>' + esc(nameOf(s)) + "</h2>" + (b && fixed(s) ? "" : '<span style="display:flex"><button class="ico" data-sec="twin" aria-label="Duplicate" title="Duplicate">' + icon(I.twin) + '</button><button class="ico" data-sec="del" aria-label="Delete" title="Delete">' + icon(I.bin) + "</button></span>") + "</div>" + placesHtml(s) + (s.type === "header" && many() ? menuHtml() : "") +
         (b ? b.fields.map(f => fieldHtml(s.id, f, "", s.data)).join("") : '<p class="soft">This creator doesn’t have this block. The section is kept in your file.</p>') +
         '<div class="f"><div class="l"><span>Background</span></div><div class="sw">' + Object.keys(TONES).map(t => '<button class="tone" data-tone="' + t + '" aria-label="' + TONES[t] + '" title="' + TONES[t] + '" aria-pressed="' + (toneOf(s) === t) + '" style="background:' + T[t].bg + ";color:" + T[t].ink + '">Aa</button>').join("") + "</div></div>" +
-        (b && !b.pin ? '<div class="f"><div class="l"><label for="f-nav">Name in the menu</label></div><input type="text" id="f-nav" data-nav value="' + esc(s.nav) + '" placeholder="Empty: it stays out of the menu"></div>' : "");
+        (s.type === "pages" ? '<div class="f"><button class="lnk under" data-pgdo="kids" style="padding-left:0">' + (nowPage().each ? "Add another one" : "Add a page inside this one") + "</button></div>" : "") +
+        (b && !b.pin && isHome() ? '<div class="f"><div class="l"><label for="f-nav">Name in the menu</label></div><input type="text" id="f-nav" data-nav value="' + esc(s.nav) + '" placeholder="Empty: it stays out of the menu"></div>' : "") + (b && canOwn(s) ? '<button class="lnk under small" data-pgdo="own" style="padding-left:0;margin-top:8px">Give it its own page</button>' : "");
     }
   }
   P.innerHTML = html; localize(P); P.dataset.of = of; P.scrollTop = was === of ? y : 0;
 }
 // A style arrives with its colour, unless the person chose one or the logo gave it. A hero with a soft background takes the opening of the style
 function setLook(id){
-  const st = SiteCreator.styles[id]; change(() => { site.style = id; if (!site.own && st.accent) site.accent = st.accent; if (st.open) secs().forEach(s => { if ((blockOf(s) || {}).opening && s.tone === "soft") s.tone = "plain"; }); });
+  const st = SiteCreator.styles[id]; change(() => { site.style = id; if (!site.own && st.accent) site.accent = st.accent; if (st.open) secsOf(site).forEach(s => { if ((blockOf(s) || {}).opening && s.tone === "soft") s.tone = "plain"; }); });
 }
 function lookCard(s){ const c = s.open ? tones(s, s.accent, false).open : {bg:s.paper, ink:s.ink}; return "background:" + c.bg + ";color:" + c.ink; }
 function designHtml(){
@@ -2808,6 +3157,7 @@ const panel = $("panel"), pathId = p => p[0] === "@" ? null : tab === "design" ?
 panel.addEventListener("input", e => {
   const t = e.target, p = t.dataset.p;
   if (t.hasAttribute("data-any")) { change(() => { site.accent = t.value; site.own = true; }, "accent", {keepPanel:true}); return; }
+  if (t.dataset.g && t.type === "text") { const p = nowPage(), k = t.dataset.g; change(() => { if (k === "name") setName(p, t.value); else p[k] = t.value; }, "g" + p.id + k, {keepPanel:true}); if (k === "name") { panel.querySelector("h2").textContent = pageName(site, p) || "…"; $("g-file").placeholder = (linksOf(site).files[p.id] || "").replace(/\.html$/, ""); } return; }
   if (t.hasAttribute("data-nav")) { change(() => secById(sel).nav = t.value, "nav" + sel, {keepPanel:true}); return; }
   if (!p || t.tagName === "SELECT" || t.type === "checkbox") return;
   write(pathId(p), p, t.value, "e" + pathId(p) + p, {keepPanel:true});
@@ -2815,13 +3165,17 @@ panel.addEventListener("input", e => {
   if (t.hasAttribute("data-video")) posterFor(sel, t.value);
 });
 panel.addEventListener("change", e => {
-  const t = e.target, p = t.dataset.p; if (t.hasAttribute("data-any")) { lastTag = null; drawPanel(); return; } if (!p) return;
+  const t = e.target, p = t.dataset.p; if (t.hasAttribute("data-any")) { lastTag = null; drawPanel(); return; }
+  if (t.dataset.g && t.type !== "text") { const q = nowPage(), k = t.dataset.g; change(() => { if (k === "parent") { q.parent = t.value; } else if (k === "each") q.each.menu = t.checked; else q[k] = t.checked; }); return; } if (!p) return;
   if (t.type === "checkbox") write(pathId(p), p, t.checked);
   else if (t.hasAttribute("data-link")) { const id = pathId(p), was = read(id, p) || ""; linkOpen = t.value === "?" ? id + p : ""; write(id, p, t.value === "?" ? was[0] === "#" ? "" : was : t.value); if (linkOpen) { const x = panel.querySelector('input[data-p="' + p + '"]'); if (x) x.focus(); } }
   else if (t.tagName === "SELECT") write(pathId(p), p, t.value);
 });
 panel.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return; const D = b.dataset, it = b.closest("[data-it]"), q = it && it.dataset.it;
+  if (D.format) { addPage(D.format, addInto); addInto = ""; return; } if (D.goto) { goPage(D.goto, {tab:tab === "pages" ? "pages" : "sections"}); return; }
+  if (D.menu) { const [i, by] = D.menu.split(",").map(Number), ids = menuOf(site).map(x => x.id); ids.splice(i + by, 0, ids.splice(i, 1)[0]); change(() => site.menu = ids); return; }
+  if (D.pgdo) { const k = D.pgdo, p = nowPage(); if (k === "twin") twinPage(p.id); else if (k === "del") dropPage(p.id); else if (k === "edit") goPage(p.id, {tab:"sections"}); else if (k === "like") addEntry(p.entry ? p.parent : p.id); else if (k === "own") ownPage(sel); else if (k === "alone") change(() => delete secById(sel).twin); else if (k === "kids" && p.each) addEntry(p.id); else { addInto = isHome() ? "" : p.id; tab = "pages"; adding = true; refresh({keepPage:true}); } return; }
   if (D.kind) addSec(D.kind); else if (D.pick) openPic(pathId(D.pick), D.pick);
   else if (D.sec === "del") dropSec(sel); else if (D.sec === "twin") twinSec(sel);
   else if (D.tone) change(() => secById(sel).tone = D.tone); else if (D.accent) change(() => { site.accent = D.accent; site.own = !coloursOf(SiteCreator.styles[site.style]).includes(D.accent); }); else if (D.look) setLook(D.look);
@@ -2845,7 +3199,7 @@ async function posterFor(id, link){                                          // 
 const track = p => { pending.add(p); return p.finally(() => pending.delete(p)); };
 
 /* ================= THE PAGE ================= */
-const EDIT_CSS = `.hd{position:static!important}[data-e]{cursor:text}[data-e]:hover{outline:1px dashed color-mix(in srgb,var(--ink) 55%,transparent);outline-offset:4px}[data-e][contenteditable]{outline:2px solid #2f7be0;outline-offset:4px;min-width:1em}
+const EDIT_CSS = `.hd{position:static!important}.sift{pointer-events:none}[data-e]{cursor:text}[data-e]:hover{outline:1px dashed color-mix(in srgb,var(--ink) 55%,transparent);outline-offset:4px}[data-e][contenteditable]{outline:2px solid #2f7be0;outline-offset:4px;min-width:1em}
 a,img{-webkit-user-drag:none}iframe{pointer-events:none}.zoom{cursor:inherit}[data-item]{position:relative}
 .ed-empty{min-height:120px;border:2px dashed color-mix(in srgb,var(--ink) 40%,transparent);background:none;cursor:pointer;display:grid;place-items:center}.ed-empty::after{content:"Add a picture";font:600 15px "Instrument Sans",sans-serif;color:var(--ink)}
 .ed{position:absolute;z-index:50;pointer-events:none;font:500 14px/1 "Instrument Sans",system-ui,sans-serif;letter-spacing:0}.ed[hidden]{display:none}
@@ -2863,14 +3217,14 @@ function startFrame(){
     fdoc = frame.contentDocument; last = {}; listen(fdoc); syncPage(); fit();
     new (fdoc.defaultView.ResizeObserver)(place).observe(fdoc.getElementById("page"));
   };
-  frame.srcdoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600&display=swap"><link rel="stylesheet" id="fonts"><style id="theme"></style><style>' + BASE_CSS + MOTION_CSS + ZOOM_CSS + all.map(b => b.css || "").join("\n") + '</style><style id="style"></style><style id="edit"></style></head><body id="top"><div id="tintBox"></div><div id="page"></div>' +
+  frame.srcdoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600&display=swap"><link rel="stylesheet" id="fonts"><style id="theme"></style><style>' + BASE_CSS + MOTION_CSS + ZOOM_CSS + all.map(b => (b.css || "") + (b.pagesCss || "")).join("\n") + '</style><style id="style"></style><style id="edit"></style></head><body id="top"><div id="tintBox"></div><div id="page"></div>' +
     '<div class="ed" id="edHov" hidden></div><div class="ed" id="edSel" hidden></div><div class="ed" id="edPic" hidden></div><div class="ed" id="edItem" hidden></div><div class="ed" id="edDrop" hidden></div><div class="ed" id="edLine" hidden></div>' +
-    "<script>" + MOTION_JS + "\n" + ZOOM_JS + "\n" + BASE_JS.replace(/try\{localStorage.*?catch\(x\)\{\}/, "") + all.map(b => b.js || "").join("\n") + "</" + "script></body></html>";
+    "<script>" + MOTION_JS + "\n" + ZOOM_JS + "\n" + BASE_JS.replace(/try\{localStorage.*?catch\(x\)\{\}/, "") + all.map(b => (b.js || "") + "\n" + (b.pagesJs || "")).join("\n") + "</" + "script></body></html>";
 }
 let shownMode = "";
 function syncPage(){                                                         // redraws only the sections that are different
   if (!fdoc || !site) return;
-  const root = fdoc.documentElement, page = fdoc.getElementById("page"), C = context(site, {edit:!looking, src:picSource(site)}), css = themeCss(site) + tintCss(site), tint = tintSvg(site), put = (el, k, v) => { if (el[k] !== v) el[k] = v; };
+  const root = fdoc.documentElement, page = fdoc.getElementById("page"), C = context(site, {edit:!looking, src:picSource(site), page:nowPage()}), css = themeCss(site) + tintCss(site), tint = tintSvg(site), put = (el, k, v) => { if (el[k] !== v) el[k] = v; };
   root.lang = C.lang; if (shownMode !== site.mode) { shownMode = site.mode; root.dataset.theme = startMode(site); }
   if (!root.dataset.theme) root.dataset.theme = startMode(site);
   if (fdoc.tinted !== tint) { fdoc.tinted = tint; fdoc.getElementById("tintBox").innerHTML = tint; }
@@ -2897,8 +3251,8 @@ function over(box, el, html){                                                // 
 }
 const grip = (kind, name) => '<span class="g" draggable="true" data-grip="' + kind + '" title="Drag to move">' + icon(I.grip) + esc(name) + "</span>";
 function place(){
-  if (!fdoc || !site || looking) return; const $f = id => fdoc.getElementById(id), s = secById(sel), b = s && blockOf(s), h = hov.sec && secById(hov.sec), mid = midSecs(), i = mid.indexOf(s);
-  over($f("edSel"), elOf(sel), !s ? "" : b && b.pin ? '<div class="ed-bar"><span class="g" style="cursor:default">' + esc(nameOf(s)) + "</span></div>" : '<div class="ed-bar">' + grip("sec:" + s.id, nameOf(s)) + '<button data-ed="up" aria-label="Move up"' + (i ? "" : " disabled") + ">" + icon(I.up) + '</button><button data-ed="down" aria-label="Move down"' + (i < mid.length - 1 ? "" : " disabled") + ">" + icon(I.down) + '</button><button data-ed="twin" aria-label="Duplicate">' + icon(I.twin) + '</button><button data-ed="del" aria-label="Delete">' + icon(I.bin) + '</button></div><button class="ed-add" data-ed="add" aria-label="Add a section here" title="Add a section here">' + icon(I.plus) + "</button>");
+  if (!fdoc || !site || looking) return; const $f = id => fdoc.getElementById(id), s = secById(sel), b = s && blockOf(s), h = hov.sec && secById(hov.sec), mid = looseSecs(), i = mid.indexOf(s);
+  over($f("edSel"), elOf(sel), !s ? "" : b && fixed(s) ? '<div class="ed-bar"><span class="g" style="cursor:default">' + esc(nameOf(s)) + "</span></div>" : '<div class="ed-bar">' + grip("sec:" + s.id, nameOf(s)) + '<button data-ed="up" aria-label="Move up"' + (i ? "" : " disabled") + ">" + icon(I.up) + '</button><button data-ed="down" aria-label="Move down"' + (i < mid.length - 1 ? "" : " disabled") + ">" + icon(I.down) + '</button><button data-ed="twin" aria-label="Duplicate">' + icon(I.twin) + '</button><button data-ed="del" aria-label="Delete">' + icon(I.bin) + '</button></div><button class="ed-add" data-ed="add" aria-label="Add a section here" title="Add a section here">' + icon(I.plus) + "</button>");
   over($f("edHov"), h && hov.sec !== sel ? elOf(hov.sec) : null, h ? '<div class="ed-bar">' + ((blockOf(h) || {}).pin ? '<span class="g" style="cursor:pointer">' + esc(nameOf(h)) + "</span>" : grip("sec:" + h.id, nameOf(h))) + "</div>" : "");
   over($f("edItem"), editing ? null : hov.item, hov.item ? '<div class="ed-bar">' + grip("item", "") + '<button data-ed="item-del" aria-label="Delete">' + icon(I.x) + "</button></div>" : "");
   over($f("edPic"), editing || !hov.pic || hov.pic.classList.contains("ed-empty") ? null : hov.pic, '<div class="ed-bar"><button data-ed="pic" aria-label="Change the picture">' + icon(I.pen) + (hov.pic && hov.pic.offsetWidth > 190 ? "Change" : "") + "</button></div>");
@@ -2930,14 +3284,14 @@ function listen(doc){
     const t = e.target, a = t.closest("a");
     if (a) {                                                                 // links work in the preview, without leaving the creator
       const to = a.getAttribute("href") || ""; if (looking && a.classList.contains("vid") && location.protocol !== "file:") return; e.preventDefault();
-      if (looking) { if (to[0] === "#") { const x = to === "#top" ? doc.body : doc.getElementById(to.slice(1)); if (x) x.scrollIntoView({behavior:"smooth"}); } else window.open(a.href, "_blank", "noopener"); return; }
+      if (looking) { const [file, at] = to.split("#"), files = linksOf(site).files, go = file && Object.keys(files).find(k => files[k] === file); if (go) goPage(go); if (to[0] === "#" || go) { const x = at === "top" ? doc.body : at && doc.getElementById(at); if (x) x.scrollIntoView({behavior:go ? "instant" : "smooth"}); } else window.open(a.href, "_blank", "noopener"); return; }
     }
     if (looking) return;
     const b = t.closest("[data-ed]");
     if (b) { const k = b.dataset.ed; if (k === "up") nudge(sel, -1); else if (k === "down") nudge(sel, 1); else if (k === "twin") twinSec(sel); else if (k === "del") dropSec(sel); else if (k === "add") { adding = true; tab = "sections"; refresh({keepPage:true}); $("panel").scrollTop = 0; } else if (k === "pic") { const id = secOfEl(hov.pic), p = hov.pic.dataset.pic; select(id); openPic(id, p); } else if (k === "item-del") { const id = secOfEl(hov.item), p = hov.item.dataset.item; hov = {}; dropItem(id, p); } return; }
     choose(t);
   });
-  doc.addEventListener("dblclick", e => { if (looking) return; const p = e.target.closest("[data-pic]"); if (p) openPic(secOfEl(p), p.dataset.pic); });
+  doc.addEventListener("dblclick", e => { if (looking) return; const p = e.target.closest("[data-pic]"), g = e.target.closest("[data-goto]"); if (p) openPic(secOfEl(p), p.dataset.pic); else if (g) goPage(g.dataset.goto, {tab:"sections"}); });
   doc.addEventListener("focusout", e => { if (editing && e.target === editing.el) endEdit(); });   // only the text that lost the cursor closes
   doc.addEventListener("input", () => {
     if (!editing) return; const v = typed(editing.el).replace(/\u00a0/g, " ").replace(/\r/g, ""), t = editing.many ? v.replace(/\n+$/, "") : v.replace(/\s*\n\s*/g, " "); editing.value = t;
@@ -2968,14 +3322,14 @@ function startEdit(el){
 }
 function endEdit(quiet){
   if (!editing) return; const {el, id, path, many, value} = editing; editing = null; el.removeAttribute("contenteditable"); el.style.whiteSpace = ""; if (!el.getAttribute("style")) el.removeAttribute("style"); lastTag = null;
-  const {anchors} = context(site, {}); el.innerHTML = many ? paragraphs(value, anchors) : inline(value, anchors);
+  const {words} = context(site, {page:nowPage()}); el.innerHTML = many ? paragraphs(value, words) : inline(value, words);
   if (!value.trim() && !quiet) setTimeout(() => { delete last[id]; syncPage(); }, 180); place();
 }
 
 /* ----- dragging: sections, things inside them, new blocks, pictures from the computer or another website ----- */
 let drag = null, drop = null;
 const hasFiles = e => [...e.dataTransfer.types].includes("Files"), hasLink = e => [...e.dataTransfer.types].includes("text/uri-list");
-function clearDrop(){ drop = null; if (fdoc) ["edLine", "edDrop"].forEach(i => { const x = fdoc.getElementById(i); if (x) x.hidden = true; }); $("rows").querySelectorAll("li").forEach(l => l.classList.remove("before", "after")); document.querySelectorAll(".over").forEach(x => x.classList.remove("over")); }
+function clearDrop(){ drop = null; if (fdoc) ["edLine", "edDrop"].forEach(i => { const x = fdoc.getElementById(i); if (x) x.hidden = true; }); $("rows").querySelectorAll("li").forEach(l => l.classList.remove("before", "after", "into")); document.querySelectorAll(".over").forEach(x => x.classList.remove("over")); }
 function endDrag(){ drag = null; clearDrop(); $("rows").querySelectorAll(".gone").forEach(x => x.classList.remove("gone")); }
 function pageOver(e){
   if (looking || !drag && !hasFiles(e) && !hasLink(e)) return; e.preventDefault(); const D = fdoc.getElementById("edDrop"), L = fdoc.getElementById("edLine"), w = fdoc.defaultView; D.hidden = L.hidden = true; drop = null;
@@ -2987,7 +3341,7 @@ function pageOver(e){
     drop = {i:placeOf(near.x.dataset.item) + (after ? 1 : 0)}; side ? line(after ? r.right + 2 : r.left - 8, r.top, 6, r.height) : line(r.left, after ? r.bottom - 3 : r.top - 3, r.width, 6); return;
   }
   if (!drag) { const p = e.target.closest && e.target.closest("[data-pic]"); if (p) { drop = {pic:p.dataset.pic, id:secOfEl(p)}; over(D, p); return; } }
-  const mid = midSecs().filter(s => elOf(s.id)), next = mid.find(s => { const r = elOf(s.id).getBoundingClientRect(); return e.clientY < r.top + r.height / 2; }), lastOne = mid[mid.length - 1], page = fdoc.getElementById("page").getBoundingClientRect();
+  if (drag && drag.kind === "page") return; const mid = looseSecs().filter(s => elOf(s.id)), next = mid.find(s => { const r = elOf(s.id).getBoundingClientRect(); return e.clientY < r.top + r.height / 2; }), lastOne = mid[mid.length - 1] || midSecs().filter(s => elOf(s.id)).pop(), page = fdoc.getElementById("page").getBoundingClientRect();
   drop = {before:next ? next.id : null}; const head = fdoc.querySelector(".hd"), y = next ? elOf(next.id).getBoundingClientRect().top : lastOne ? elOf(lastOne.id).getBoundingClientRect().bottom : head ? head.getBoundingClientRect().bottom : 0; line(page.left + 12, y - 3, page.width - 24, 6);
 }
 function pageDrop(e){
@@ -3005,13 +3359,13 @@ function dropped(e){                                                         // 
   if (src && /^https?:/.test(src)) return {list:[{link:src}]}; if (pics.length) return {list:pics.map(file => ({file}))}; const l = linkIn(t); if (l) return {list:[l]};
   if (files.length) say("That file isn’t a picture. Use .jpg, .png, .webp, .gif or .svg."); return null;
 }
-$("rows").addEventListener("dragstart", e => { const li = e.target.closest("li[draggable]"); if (!li) return; drag = {kind:"sec", id:li.dataset.row}; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", " "); setTimeout(() => li.classList.add("gone")); });
+$("rows").addEventListener("dragstart", e => { const li = e.target.closest("li[data-row][draggable]"); if (!li) return; drag = {kind:"sec", id:li.dataset.row}; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", " "); setTimeout(() => li.classList.add("gone")); });
 $("rows").addEventListener("dragover", e => {
-  if (!drag || drag.kind === "item") return; const li = e.target.closest("li"); if (!li) return; e.preventDefault(); clearDrop();
-  const r = li.getBoundingClientRect(), b = blockOf(secById(li.dataset.row)) || {}; let after = e.clientY > r.top + r.height / 2; if (b.pin === "top") after = true; if (b.pin === "bottom") after = false;
+  if (!drag || /item|page/.test(drag.kind)) return; const li = e.target.closest("li[data-row]"); if (!li) return; e.preventDefault(); clearDrop();
+  const r = li.getBoundingClientRect(), b = blockOf(secById(li.dataset.row)) || {}; let after = e.clientY > r.top + r.height / 2; if (b.pin === "top" || fixed(secById(li.dataset.row)) && !b.pin) after = true; if (b.pin === "bottom") after = false;
   li.classList.add(after ? "after" : "before"); let n = li; if (after) n = li.nextElementSibling; drop = {before:n ? n.dataset.row : null};
 });
-$("rows").addEventListener("drop", e => { if (!drag || !drop) return; e.preventDefault(); const d = drag, D = drop; endDrag(); if (d.kind === "new") addSec(d.type, D.before); else { sel = d.id; moveSec(d.id, D.before); showOnPage(d.id); } });
+$("rows").addEventListener("drop", e => { if (!drag || !drop || drag.kind === "page") return; e.preventDefault(); const d = drag, D = drop; endDrag(); if (d.kind === "new") addSec(d.type, D.before); else { sel = d.id; moveSec(d.id, D.before); showOnPage(d.id); } });
 panel.addEventListener("dragstart", e => { const b = e.target.closest("[data-kind]"); if (!b) return; drag = {kind:"new", type:b.dataset.kind}; e.dataTransfer.effectAllowed = "copyMove"; e.dataTransfer.setData("text/plain", " "); });
 document.addEventListener("dragend", endDrag);
 document.addEventListener("dragover", e => { if (drag || !hasFiles(e) && !hasLink(e)) return; e.preventDefault(); document.querySelectorAll(".over").forEach(x => x.classList.remove("over")); const p = e.target.closest("[data-pick],.shot,#start"); if (p) p.classList.add("over"); });
@@ -3026,7 +3380,7 @@ async function usePictures(id, path, list){                                 // t
   const it = path.match(/^(\w+)\.(\d+)\.(\w+)$/), f = it && itemsField(secById(id), it[1]); say(list.length > 1 ? tr("Saving {n} pictures…", {n:list.length}) : "Saving the picture…");
   let n = 0, bad = "", left = 0; const many = !!(f && f.pics);
   for (const from of list) {
-    if (n && !many) { left++; continue; } let r; try { r = await track(takePicture(from)); } catch(e){ bad = from.link ? whyNot(from.link) : "One of the files isn’t a picture the browser can show."; continue; }
+    if (n && !many) { left++; continue; } let r; try { r = await track(takePicture(from, (secById(id) || {}).type === "item")); } catch(e){ bad = from.link ? whyNot(from.link) : "One of the files isn’t a picture the browser can show."; continue; }
     if (!secById(id)) return; const p = keepPic(r);
     if (!n) { if (path === "logo") say(""); await placePic(id, path, p); }
     else { const a = getAt(secById(id).data, it[1]), k = a.findIndex((x, i) => i > +it[2] && (!x[f.pics] || x[f.pics].art || x[f.pics].example)); if (k >= 0) write(id, it[1] + "." + k + "." + f.pics, {p, alt:""}); else addItem(id, it[1], {[f.pics]:{p, alt:""}}); }
@@ -3074,7 +3428,7 @@ function shapeShot(tries){                                                      
 }
 async function setCur(from){
   const c = cur; c.busy = true; c.note = ""; drawPic();
-  try { const p = keepPic(await track(takePicture(from))); if (secById(c.id)) await placePic(c.id, c.path, p); c.q = ""; c.bad = false; }
+  try { const p = keepPic(await track(takePicture(from, (secById(c.id) || {}).type === "item"))); if (secById(c.id)) await placePic(c.id, c.path, p); c.q = ""; c.bad = false; }
   catch(e){ c.note = from.link ? whyNot(from.link) : "This file isn’t a picture the browser can show. Use .jpg, .png or .webp."; c.bad = true; }
   c.busy = false; if (cur === c) drawPic(); else if (c.bad) say(c.note);
 }
@@ -3103,9 +3457,9 @@ $("file").onchange = () => { if ($("file").files.length && picked) picked($("fil
 /* ================= THE ZIP ================= */
 const ED = $("export"), zipName = () => (slug(site.name) || "my-website") + ".zip";
 function drawExport(done){
-  let art = 0, dead = 0, still = 0; const go = helper({}, "", context(site, {src:() => null}), null, []).href, shown = secs().filter(s => !s.hidden && blockOf(s)); shown.forEach(s => { shownPics(s, site, v => { if (v.art || v.example) art++; }); if (s.type === "video" && !videoOf(s.data.link)) still++; [["btn", "btnLink"], ["btn2", "btn2Link"]].forEach(([a, b]) => { if (s.data[a] && !go(s.data[b])) dead++; }); (s.data.items || []).forEach(x => { if (s.type === "footer" ? x.title && !go(x.link) : x.link && !go(x.link)) dead++; }); });
+  let art = 0, dead = 0, still = 0; const links = linksOf(site), pagesNow = livePages(site), seen = new Set(); pagesNow.forEach(p => { const go = helper({}, "", context(site, {src:() => null, page:p, links}), null, []).href; pageSecs(site, p).filter(s => !s.hidden && blockOf(s) && !seen.has(s)).forEach(s => { seen.add(s); shownPics(s, site, v => { if (v.art || v.example) art++; }); if (s.type === "video" && !videoOf(s.data.link)) still++; [["btn", "btnLink"], ["btn2", "btn2Link"]].forEach(([a, b]) => { if (s.data[a] && !go(s.data[b])) dead++; }); (s.data.items || []).forEach(x => { if (s.type === "footer" ? x.title && !go(x.link) : x.link && !go(x.link)) dead++; }); }); });
   ED.innerHTML = '<h2 id="expT" data-own>' + esc(zipName()) + '</h2><button class="ico x" data-x="close" aria-label="Close">' + icon(I.x) + "</button>" + (done ? '<p class="note" style="margin-top:14px" role="status">The zip is in your downloads.</p>' : "") +
-    '<ul class="pack"><li><b>site</b><span class="soft">The finished website. Upload what is inside this folder.</span></li><li><b>session.json</b><span class="soft">Your work. Keep the zip and open it here to go on editing.</span></li></ul>' +
+    '<ul class="pack"><li><b>site</b><span class="soft">The finished website. Upload what is inside this folder.</span>' + (pagesNow.length > 1 ? '<span class="soft" data-own style="display:block">' + esc(tr("{n} pages.", {n:pagesNow.length}) + (done && done.size ? " " + tr("The zip is {x}.", {x:bytes(done.size)}) : "")) + "</span>" : "") + '</li><li><b>session.json</b><span class="soft">Your work. Keep the zip and open it here to go on editing.</span></li></ul>' +
     (art || dead || still ? '<p class="small" style="padding-top:11px;border-top:1px solid var(--line);color:var(--warn)">' + [art ? tr(art === 1 ? "One example picture is still on the page." : "{n} example pictures are still on the page.", {n:art}) : "", dead ? tr(dead === 1 ? "One button or link opens nothing yet." : "{n} buttons or links open nothing yet.", {n:dead}) : "", still ? tr(still === 1 ? "One video has no link that works, so it won’t be on the page." : "{n} videos have no link that works, so they won’t be on the page.", {n:still}) : ""].filter(Boolean).join(" ") + "</p>" : "") +
     '<div class="end"><button class="btn" data-x="zip">Download the zip</button><button class="lnk under" data-x="template">Save as a template</button></div>'; localize(ED);
 }
@@ -3114,7 +3468,7 @@ function give(blob, name){ const a = document.createElement("a"); a.href = URL.c
 ED.addEventListener("click", async e => {
   if (e.target === ED) { ED.close(); return; } const b = e.target.closest("[data-x]"); if (!b) return; const k = b.dataset.x;
   if (k === "close") ED.close();
-  if (k === "zip") { b.disabled = true; b.textContent = tr(pending.size ? "Saving the pictures…" : "Making the zip…"); try { await Promise.allSettled([...pending]); await smallOnes(site); give(await makeZip(filesOf(site)), zipName()); dirty = false; drawExport(true); } catch(x) { say(tr("The zip couldn’t be made: {x}", {x:x.message})); drawExport(); } }
+  if (k === "zip") { b.disabled = true; b.textContent = tr(pending.size ? "Saving the pictures…" : "Making the zip…"); try { await Promise.allSettled([...pending]); await smallOnes(site); const z = await makeZip(filesOf(site)); give(z, zipName()); dirty = false; drawExport(z); } catch(x) { say(tr("The zip couldn’t be made: {x}", {x:x.message})); drawExport(); } }
   if (k === "template") { ED.innerHTML = '<h2 id="expT">Save as a template</h2><button class="ico x" data-x="close" aria-label="Close">' + icon(I.x) + '</button><p class="soft" style="margin-top:8px">Makes a small file with this site inside. Put it in a folder called “templates”, next to the creator, and write its name in templates/list.js.</p><div class="f"><div class="l"><label for="t-name">Name</label></div><input type="text" id="t-name" value="' + esc(plain(site.name)) + '"></div><div class="f"><div class="l"><label for="t-cat">Category</label></div><select id="t-cat">' + SiteCreator.categories.map(c => '<option value="' + c.id + '">' + esc(c.name) + "</option>").join("") + '</select></div><div class="end"><button class="btn" data-x="save-t">Download the template</button><button class="lnk under" data-x="list-t">Download list.js</button></div>'; localize(ED); }
   if (k === "save-t") give(new Blob([await templateFile(site, $("t-name").value, $("t-cat").value)], {type:"text/javascript"}), (slug($("t-name").value) || "template") + ".js");
   if (k === "list-t") give(new Blob(["// " + tr("Write here the name of every file in this folder that has a template") + "\nSiteCreator.files([\n  " + JSON.stringify((slug($("t-name").value) || "template") + ".js") + "\n]);\n"], {type:"text/javascript"}), "list.js");
@@ -3181,7 +3535,7 @@ AD.addEventListener("input", e => { if (e.target.id === "ai-text") AD.querySelec
 ["dragover", "dragleave", "drop"].forEach(k => AD.addEventListener(k, e => { e.stopPropagation(); if (!hasFiles(e)) return; e.preventDefault(); AD.classList.toggle("over", k === "dragover"); if (k !== "drop" || ai.done) return; const f = [...e.dataTransfer.files], zip = f.find(x => /\.zip$/i.test(x.name)); if (zip) { AD.close(); openZip(zip); return; } if (ai.way !== "other") return; if (f.some(x => isPicFile(x) || /\.hei[cf]$/i.test(x.name))) aiPhotos(f); else if (f[0]) f[0].text().then(t => { $("ai-text").value = t; drawAi(); }); }));
 
 /* ================= START ================= */
-function begin(s){ site = s; past = []; future = []; lastTag = null; dirty = false; openItem = ""; adding = false; tab = "sections"; shownMode = ""; const h = secs().find(x => x.type === "hero") || secs()[0]; sel = h ? h.id : null; $("start").hidden = true; if (cur) PD.close(); if (looking) look(false); last = {}; if (fdoc) { fdoc.getElementById("page").innerHTML = ""; fdoc.defaultView.scrollTo(0, 0); refresh(); } else { refresh(); startFrame(); } }
+function begin(s){ site = s; pg = homeOf(s).id; past = []; future = []; lastTag = null; dirty = false; openItem = ""; adding = false; tab = "sections"; shownMode = ""; const h = secs().find(x => x.type === "hero") || secs()[0]; sel = h ? h.id : null; $("start").hidden = true; if (cur) PD.close(); if (looking) look(false); last = {}; if (fdoc) { fdoc.getElementById("page").innerHTML = ""; fdoc.defaultView.scrollTo(0, 0); refresh(); } else { refresh(); startFrame(); } }
 async function useTemplate(t){ begin(await bringPhotos(await bringPictures(fromTemplate(t), copy(t.pictures || {}), x => dataBlob(x.data)))); }
 let cat = "", nearCards = null;
 function drawStart(){
