@@ -285,7 +285,7 @@ SiteCreator.translate("es", {
   "Nothing yet":"Nada todavía", "A web address, email or phone":"Una dirección web, un mail o un teléfono", "Address":"Dirección", "Add a {x}":"Agregar {x}", "words":"palabras",
   "Background":"Fondo", "Plain":"Simple", "Soft colour":"Color suave", "Full colour":"Color pleno", "Dark":"Oscuro", "Name in the menu":"Nombre en el menú", "Empty: it stays out of the menu":"Vacío: no aparece en el menú",
   "The whole site":"Todo el sitio", "Name of the site":"Nombre del sitio", "Logo":"Logo", "Dark mode logo":"Logo para el modo oscuro", "Add a dark mode logo (optional)":"Agregar logo para el modo oscuro (opcional)", "Optional. It shows when the background of the menu is dark. Without it, your logo is used in both.":"Opcional. Aparece cuando el fondo del menú es oscuro. Sin él, se usa tu logo en los dos.", "Colour":"Color", "Any colour":"Cualquier color", "Style":"Estilo", "One line about it, for Google":"Una línea sobre el sitio, para Google", "Language of the site":"Idioma del sitio",
-  "Tint on the photos":"Tinte en las fotos", "No tint":"Sin tinte", "Light":"Suave", "Strong":"Fuerte", "Black and white":"Blanco y negro", "The colour of the site over all of them, so they look like a set. A photo that opens large shows its own colours.":"El color del sitio sobre todas, para que parezcan un conjunto. Una foto que se abre en grande muestra sus propios colores.", "Opens large when clicked":"Se abre en grande al hacer clic", "This box opens a link, so its photo doesn’t open large.":"Este cuadro abre un link, así que su foto no se abre en grande.", "Your file was {x}.":"Tu archivo pesaba {x}.",
+  "Tint on the photos":"Tinte en las fotos", "No tint":"Sin tinte", "Light":"Suave", "Strong":"Fuerte", "Black and white":"Blanco y negro", "Faded film":"Película gastada", "Comic, dots in full colour":"Cómic, puntos a todo color", "With the mouse over a photo":"Al pasar el mouse por una foto", "Nothing happens":"No pasa nada", "It grows slowly":"Crece despacio", "Its colours come back":"Vuelven sus colores", "Only on computers, because phones have no mouse. A photo behind a text stays as it is.":"Solo en computadoras, porque los teléfonos no tienen mouse. Una foto detrás de un texto queda como está.", "The colour of the site over all of them, so they look like a set. A photo that opens large shows its own colours.":"El color del sitio sobre todas, para que parezcan un conjunto. Una foto que se abre en grande muestra sus propios colores.", "Opens large when clicked":"Se abre en grande al hacer clic", "This box opens a link, so its photo doesn’t open large.":"Este cuadro abre un link, así que su foto no se abre en grande.", "Your file was {x}.":"Tu archivo pesaba {x}.",
   "Elements appear as you scroll":"Los elementos aparecen al bajar por la página", "You can see it in the preview.":"Se ve en la vista previa.",
   "Light and dark":"Claro y oscuro", "Both, and it starts light":"Los dos, y empieza claro", "Both, and it starts dark":"Los dos, y empieza oscuro", "Only light":"Solo claro", "Only dark":"Solo oscuro", "With both, visitors get a sun and moon button at the top.":"Con los dos, las visitas tienen arriba un botón de sol y luna.",
   "Editorial":"Editorial", "Modern":"Moderno", "Classic":"Clásico", "Friendly":"Amable", "Storybook":"Cuento", "Neon":"Neón", "Concrete":"Hormigón", "Blueprint":"Plano", "Notebook":"Cuaderno", "Pastel":"Pastel", "Grid":"Grilla", "Future":"Futuro",
@@ -2239,8 +2239,10 @@ const ZOOM_JS = `document.addEventListener("click",function(e){var z=e.target.cl
 /* ---------- One tint for all the photos ----------
    It turns each photo towards two colours: a very dark and a very light version of the colour of the site.
    "amount" says how far it goes. A photo that opens large shows its own colours. */
-const TINTS = [["", "No tint"], ["light", "Light"], ["strong", "Strong"], ["bw", "Black and white"], ["dots", "Dots, like a printed poster"]];
+const TINTS = [["", "No tint"], ["light", "Light"], ["strong", "Strong"], ["bw", "Black and white"], ["film", "Faded film"], ["dots", "Dots, like a printed poster"], ["comic", "Comic, dots in full colour"]];
+const layered = site => /^(dots|film|comic)$/.test(site.tint);               // these three put a pattern over the photo
 function tintSvg(site){
+  if (site.tint === "film") return '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="tint" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".72"/><feColorMatrix values=".84 0 0 0 .15 0 .82 0 0 .125 0 0 .72 0 .125 0 0 0 1 0"/></filter></svg>';
   const amount = {light:.38, strong:.9, bw:1, dots:1}[site.tint]; if (!amount) return "";
   // With dots there are only two inks. A light colour is printed on black, and a dark one on its palest version
   const a = isHex(site.accent) ? site.accent : "#1d4f91", dots = site.tint === "dots", lit = dots && lum(a) > .2;
@@ -2250,7 +2252,24 @@ function tintSvg(site){
 }
 // The dots: a pattern half see-through over the grey photo. A strong contrast leaves only two tones, and the darker the photo, the larger the dot
 const DOTS_CSS = `.ht{display:block;position:relative;width:100%;height:100%;overflow:hidden;border-radius:inherit;filter:contrast(9) url(#tint)}.sh-free .ht{height:auto}.ht img{filter:grayscale(1) contrast(1.15) brightness(1.08)}.ht i{position:absolute;inset:0;opacity:.5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' xmlns:x='http://www.w3.org/1999/xlink' width='80' height='80' viewBox='0 0 2 2' shape-rendering='crispEdges'%3E%3CradialGradient id='g' gradientUnits='userSpaceOnUse' cx='1' cy='1' r='1'%3E%3Cstop/%3E%3Cstop offset='1' stop-color='%23fff'/%3E%3C/radialGradient%3E%3Cpath id='d' d='M1 0 2 1 1 2 0 1z' fill='url(%23g)'/%3E%3Cuse x:href='%23d' x='1' y='1'/%3E%3Cuse x:href='%23d' x='-1' y='1'/%3E%3Cuse x:href='%23d' x='1' y='-1'/%3E%3Cuse x:href='%23d' x='-1' y='-1'/%3E%3C/svg%3E") 0 0/calc(var(--dot,5px)*1.4142) calc(var(--dot,5px)*1.4142)}.back,.band,.half{--dot:7px}`;
-const tintCss = site => site.tint === "dots" ? "\n" + DOTS_CSS + "\n.face img{filter:url(#tint)}" : TINTS.some(t => t[0] && t[0] === site.tint) ? "\n.pic img{filter:url(#tint)}" : "";
+// Comic: three patterns of dots, one for each ink (cyan, magenta, yellow), at different angles. The contrast acts on each ink by itself, so the colours stay.
+// The angles are the ones that repeat exactly every ten units, so the pattern has no seams. "--dot" is the side of that square: a dot is about a third of it
+const COMIC_CSS = `.ht{display:block;position:relative;isolation:isolate;width:100%;height:100%;overflow:hidden;border-radius:inherit;filter:contrast(4.5)}.sh-free .ht{height:auto}.ht img{filter:brightness(1.05) saturate(1.35)}.ht i{position:absolute;inset:0;opacity:.5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 10 10'%3E${[["0ff", "3 1 -1 3"], ["f0f", "3 -1 1 3"], ["ff0", "3.3333 0 0 3.3333"]].map((c, i) => `%3CradialGradient id='g${i}' r='.7'%3E%3Cstop stop-color='%23${c[0]}'/%3E%3Cstop offset='1' stop-color='%23fff'/%3E%3C/radialGradient%3E%3Cpattern id='p${i}' width='1' height='1' patternUnits='userSpaceOnUse' patternTransform='matrix(${c[1]} 0 0)'%3E%3Cpath d='M0 0h1v1H0z' fill='url(%23g${i})'/%3E%3C/pattern%3E%3Cpath d='M0 0h10v10H0z' fill='url(%23p${i})' style='mix-blend-mode:multiply'/%3E`).join("")}%3C/svg%3E") 0 0/var(--dot,11px) var(--dot,11px)}.back,.band,.half{--dot:13px}`;
+// Faded film: softer blacks and warmer tones, with a grain that is a small drawing repeated
+const FILM_CSS = `.ht{display:block;position:relative;isolation:isolate;width:100%;height:100%;overflow:hidden;border-radius:inherit}.sh-free .ht{height:auto}.ht img{filter:url(#tint)}.ht i{position:absolute;inset:0;pointer-events:none;opacity:.34;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}`;
+const tintCss = site => layered(site) ? "\n" + {dots:DOTS_CSS, film:FILM_CSS, comic:COMIC_CSS}[site.tint] + (site.tint === "comic" ? "" : "\n.face img{filter:url(#tint)}") : TINTS.some(t => t[0] && t[0] === site.tint) ? "\n.pic img{filter:url(#tint)}" : "";
+
+/* ---------- When the mouse is over a photo ----------
+   Only with a mouse. The photo behind a text (.back) never moves or changes. A photo inside a box answers to the whole box.
+   "zoom": the photo grows and is cut by the same amount, so it stays in its frame in every style.
+   "colour": a photo with a tint shows its own colours; without a tint, it waits in black and white. */
+const HOVERS = [["", "Nothing happens"], ["zoom", "It grows slowly"], ["colour", "Its colours come back"]];
+function hoverCss(site){
+  const all = ".pic:not(.back)", now = ":is(.pic:hover,.pic:focus-visible,.box:hover .pic):not(.back)", grey = !site.tint || site.tint === "bw";
+  if (site.hover === "zoom") return "\n@media(hover:hover) and (prefers-reduced-motion:no-preference){" + all + " img{clip-path:inset(0);transition:transform 1.1s cubic-bezier(.2,.6,.2,1),clip-path 1.1s cubic-bezier(.2,.6,.2,1)}" + now + " img{transform:scale(1.06);clip-path:inset(2.83%)}.pic.sh-round:not(.back) img{clip-path:inset(0 round 50%)}.pic.sh-round:is(:hover,:focus-visible) img,.box:hover .pic.sh-round img{clip-path:inset(2.83% round 50%)}}";
+  if (site.hover === "colour") return "\n@media(hover:hover){" + (grey ? all + " img{filter:grayscale(1);transition:filter .5s}" : "") + now + " :is(img,.ht){filter:none}" + (layered(site) ? now + " .ht i{opacity:0}" : "") + "}";
+  return "";
+}
 
 const MOTION_HEAD = 'if("IntersectionObserver"in window&&!matchMedia("(prefers-reduced-motion:reduce)").matches){document.documentElement.classList.add("soon");setTimeout(function(){document.documentElement.classList.remove("soon")},2500)}';
 const MOTION_JS = `function appear(){var root=document.documentElement,inside=".w,.words,.body,.grid,.qs,.list,.track,.top,.ways,div:not([class])",all=[];
@@ -2323,7 +2342,7 @@ function context(site, o){
   const crumbs = up.length ? [home, ...up].map(p => ({id:p.id, label:pageName(site, p)})) : [], here = x => x === page.id || up.some(p => p.id === x), nav = menuOf(site).map(n => ({...n, here:here(n.id), kids:(n.kids || []).map(k => ({...k, here:here(k.id)}))}));
   const cards = from => (from === "all" ? site.pages.filter(p => p !== home && p !== page) : kidsOf(site, from && from[0] === "#" ? from.slice(1) : page.id)).filter(p => p !== page && L.files[p.id]).map(p => ({...cardOf(site, p), href:L.files[p.id]}));
   const menu = secs.find(s => s.type === "header"), st = SiteCreator.styles[site.style] || SiteCreator.styles.editorial, night = dark => !!menu && lum(tones(st, isHex(site.accent) ? site.accent : "#1d4f91", dark)[toneOf(menu)].bg) < .25;
-  return {name:site.name, menuDark:{light:night(false), dark:night(true)}, lang:SAY[site.lang] ? site.lang : "en", mode:site.mode, accent:site.accent, dots:site.tint === "dots", open:!!(SiteCreator.styles[site.style] || {}).open, anchors, words, links:L, credits, nav, crumbs, cards, home:page === home ? "#top" : "index.html", entry:page.entry ? pageName(site, page) : "", edit:!!o.edit, src:o.src};
+  return {name:site.name, menuDark:{light:night(false), dark:night(true)}, lang:SAY[site.lang] ? site.lang : "en", mode:site.mode, accent:site.accent, layer:layered(site), open:!!(SiteCreator.styles[site.style] || {}).open, anchors, words, links:L, credits, nav, crumbs, cards, home:page === home ? "#top" : "index.html", entry:page.entry ? pageName(site, page) : "", edit:!!o.edit, src:o.src};
 }
 // Every picture inside a section's data
 function eachPic(d, fn){
@@ -2369,10 +2388,10 @@ function helper(data, base, C, block, fields){
       const v = d(k), s = v && C.src(v), zoom = !!s && !!field(k).zoom && v.zoom !== false && !C.edit && !o.still, tag = zoom ? "button" : "span", at = C.edit ? ' data-pic="' + P(k) + '"' : "", c = (o.bare ? "" : "pic ") + cls;
       if (!s) return C.edit && !o.quiet && !o.bare ? '<span class="' + c + ' ed-empty"' + at + "></span>" : "";
       const pos = v.at != null && v.at !== 50 ? ' style="object-position:' + +v.at + "% " + +v.at + '%"' : "";
-      const dots = C.dots && !o.bare && cls !== "face";
+      const layer = C.layer && !o.bare && cls !== "face";
       // Phones have very dense screens: "80vw" lets them take the small copy, and nobody can tell the difference
       const room = /^(back|band)$/.test(cls) ? "100vw" : cls === "half" ? "(max-width:760px) 80vw, 50vw" : cls === "face" ? "64px" : base ? "(max-width:600px) 80vw, 480px" : /sh-(pano|free)|band/.test(cls) ? "(max-width:600px) 80vw, 1120px" : "(max-width:760px) 80vw, 560px";
-      return "<" + tag + ' class="' + c + (zoom ? ' zoom" type="button" aria-label="' + esc(h.say("larger") + (v.alt ? ": " + v.alt : "")) : "") + '"' + at + '>' + (dots ? '<span class="ht">' : "") + '<img src="' + esc(s.src) + '" alt="' + esc(v.alt || (o.bare ? plain(C.name) : "")) + '"' + (s.w ? ' width="' + s.w + '" height="' + s.h + '"' : "") + (s.small ? ' srcset="' + esc(s.small) + " " + s.smallW + "w, " + esc(s.src) + " " + s.w + 'w" sizes="' + room + '"' : "") + (block && block.opening ? ' fetchpriority="high"' : o.bare ? "" : ' loading="lazy"') + pos + (C.edit ? ' draggable="false"' : "") + ">" + (dots ? "<i></i></span>" : "") + "</" + tag + ">";
+      return "<" + tag + ' class="' + c + (zoom ? ' zoom" type="button" aria-label="' + esc(h.say("larger") + (v.alt ? ": " + v.alt : "")) : "") + '"' + at + '>' + (layer ? '<span class="ht">' : "") + '<img src="' + esc(s.src) + '" alt="' + esc(v.alt || (o.bare ? plain(C.name) : "")) + '"' + (s.w ? ' width="' + s.w + '" height="' + s.h + '"' : "") + (s.small ? ' srcset="' + esc(s.small) + " " + s.smallW + "w, " + esc(s.src) + " " + s.w + 'w" sizes="' + room + '"' : "") + (block && block.opening ? ' fetchpriority="high"' : o.bare ? "" : ' loading="lazy"') + pos + (C.edit ? ' draggable="false"' : "") + ">" + (layer ? "<i></i></span>" : "") + "</" + tag + ">";
     },
     show:(v, cls) => v ? helper({pic:v}, "", {...C, edit:false}, null, [F.pic("pic", "")]).pic("pic", cls) : "",      // a picture that belongs to another page
     items(k, tag, cls, fn){
@@ -2401,7 +2420,7 @@ const fontLink = site => "https://fonts.googleapis.com/css2?" + (SiteCreator.sty
 const blocksIn = site => { const used = new Set(liveSecs(site).map(blockOf).filter(Boolean)); used.forEach(b => (b.needs || []).forEach(n => used.add(SiteCreator.blocks[n]))); return [...used].every(b => !b.needs) ? [...used] : Object.values(SiteCreator.blocks).filter(b => used.has(b)); };
 const manyPages = site => livePages(site).length > 1;
 // The design of the site. With one page it goes inside the page; with several, in one file that all of them share
-const siteCss = (site, used, zoom, many) => themeCss(site) + "\n" + BASE_CSS + "\n" + (hasMotion(site) ? MOTION_CSS + "\n" + (many ? "@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}\n" : "") : "") + (zoom ? ZOOM_CSS + "\n" : "") + used.map(b => (b.css || "") + (many && b.pagesCss ? "\n" + b.pagesCss : "")).join("\n") + tintCss(site) + "\n" + styleCss(site);
+const siteCss = (site, used, zoom, many) => themeCss(site) + "\n" + BASE_CSS + "\n" + (hasMotion(site) ? MOTION_CSS + "\n" + (many ? "@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}\n" : "") : "") + (zoom ? ZOOM_CSS + "\n" : "") + used.map(b => (b.css || "") + (many && b.pagesCss ? "\n" + b.pagesCss : "")).join("\n") + tintCss(site) + hoverCss(site) + "\n" + styleCss(site);
 const siteJs = (site, used, zoom, many) => (hasMotion(site) ? MOTION_JS + "\nappear();\n" : "") + (bothModes(site) ? BASE_JS + "\n" : "") + (zoom ? ZOOM_JS + "\n" : "") + used.map(b => (b.js || "") + (many && b.pagesJs ? "\n" + b.pagesJs : "")).filter(Boolean).join("\n");
 
 // A finished page. Without "page", it is the home page: index.html
@@ -2447,7 +2466,7 @@ function fromTemplate(t){
 }
 const COMMON = () => SiteCreator.blocks.item.fields.filter(f => f.common).map(f => f.k);
 function checked(site){                                                      // a site that came from a file
-  const s = Object.assign({name:"My website", desc:"", lang:"en", style:"editorial", accent:"#1d4f91", mode:"both", motion:true}, site); s.motion = s.motion !== false; if (!TINTS.some(t => t[0] === s.tint)) s.tint = "";
+  const s = Object.assign({name:"My website", desc:"", lang:"en", style:"editorial", accent:"#1d4f91", mode:"both", motion:true}, site); s.motion = s.motion !== false; if (!TINTS.some(t => t[0] === s.tint)) s.tint = ""; if (!HOVERS.some(t => t[0] === s.hover)) s.hover = "";
   if (!Array.isArray(s.pages) || !s.pages[0] || !Array.isArray(s.pages[0].sections)) throw new Error(tr("This file has no website in it."));
   if (!SiteCreator.styles[s.style]) s.style = "editorial"; if (!isHex(s.accent)) s.accent = "#1d4f91"; if (!["both", "both-dark", "light", "dark"].includes(s.mode)) s.mode = "both";
   const seen = {}; let max = lastId, num = x => { const m = String(x && x.id).match(/^[sp](\d+)$/); if (m) max = Math.max(max, +m[1]); };
@@ -2749,7 +2768,7 @@ Answer with **one code block that holds only the JSON**, complete, with straight
 }
 \`\`\`
 
-**The whole site.** \`name\`. \`desc\`: the line that Google shows: what it is, for whom and where. \`lang\`: ${LANGS.map(l => l[0]).join(", ")}. \`style\`: see below. \`accent\`: a colour such as "#1c56c4", only if they have one; otherwise the logo or the style decides. \`tint\`: puts the colour of the site over all the photos, so that photos of different kinds look like a set: "light", "strong", "bw" (black and white) or "dots" (like a printed poster, good for music, design and events). Leave it out when the colours matter, as with food or things for sale.
+**The whole site.** \`name\`. \`desc\`: the line that Google shows: what it is, for whom and where. \`lang\`: ${LANGS.map(l => l[0]).join(", ")}. \`style\`: see below. \`accent\`: a colour such as "#1c56c4", only if they have one; otherwise the logo or the style decides. \`tint\`: puts the colour of the site over all the photos, so that photos of different kinds look like a set: "light", "strong", "bw" (black and white), "film" (faded and warm, like an old photo: good for cafés, crafts and writers) "dots" (like a printed poster in two inks, good for music, design and events) or "comic" (dots in full colour, like a printed comic). Leave it out when the colours matter, as with food or things for sale. \`hover\`: what a photo does with the mouse over it: "zoom" (it grows slowly) or "colour" (it waits in black and white, or with its tint, and its own colours come back: good for a team or a portfolio). Leave it out for nothing.
 
 **Each section** has \`type\` and \`data\`. \`nav\` is its name in the menu, one or two words; give it to three to five sections. \`tone\` is the background: ${Object.keys(TONES).join(", ")}. Use mostly plain, one or two soft, and accent or deep once, usually for contact, with a deep footer.
 
@@ -2891,7 +2910,7 @@ async function fromPlan(plan, photos){
   if (lost.length) notes.push(tr("These photos weren’t found, so their places are empty: {x}.", {x:lost.join(", ")}));
   if (rest.length) notes.push(tr(rest.length === 1 ? "One photo wasn’t used. It is in a hidden section, in case you want it." : "{n} photos weren’t used. They are in a hidden section, in case you want them.", {n:rest.length}));
   const mode = ["both", "both-dark", "light", "dark"].includes(plan.mode) ? plan.mode : "both";
-  return {notes, site:checked(fromTemplate({site:{name:words(plan.name).trim() || tr("My website"), desc:words(plan.desc), lang, style:style.id, accent:accent || style.accent, own:!!accent, mode, tint:TINTS.some(t => t[0] === plan.tint) ? plan.tint : "", motion:plan.motion !== false, sections:list, ...(pages.length ? {pages} : {})}}))};
+  return {notes, site:checked(fromTemplate({site:{name:words(plan.name).trim() || tr("My website"), desc:words(plan.desc), lang, style:style.id, accent:accent || style.accent, own:!!accent, mode, tint:TINTS.some(t => t[0] === plan.tint) ? plan.tint : "", hover:HOVERS.some(t => t[0] === plan.hover) ? plan.hover : "", motion:plan.motion !== false, sections:list, ...(pages.length ? {pages} : {})}}))};
 }
 </script>
 
@@ -3150,6 +3169,7 @@ function designHtml(){
     '<div class="f"><div class="l"><span>Colour</span></div><div class="sw">' + [...new Set(SiteCreator.styles[site.style].colours ? [...coloursOf(SiteCreator.styles[site.style]), site.accent] : [SiteCreator.styles[site.style].accent, ...ACCENTS])].map(c => '<button data-accent="' + c + '" aria-label="' + c + '" aria-pressed="' + (c === site.accent) + '" style="background:' + c + '"></button>').join("") + '<label class="any" title="Any colour" style="background:conic-gradient(#d33,#db3,#3a4,#3bc,#35c,#a3b,#d33)"><input type="color" id="d-any" data-any value="' + site.accent + '" aria-label="Any colour" style="opacity:0"></label></div></div>' +
     '<div class="f"><div class="l"><span>Style</span></div><div class="looks">' + Object.values(SiteCreator.styles).map(s => '<button data-look="' + s.id + '" aria-pressed="' + (s.id === site.style) + '" style="' + lookCard(s) + '"><b style="font-family:\'' + (s.big || s.head) + "'," + s.stack + ";" + "font-weight:" + (s.vars.match(/--hw:(\d+)/) || ["", 600])[1] + '">Aa</b><span>' + esc(s.name) + "</span></button>").join("") + "</div></div>" +
     S("tint", "Tint on the photos", TINTS, site.tint || "") + '<p class="soft small" style="margin-top:6px">The colour of the site over all of them, so they look like a set. A photo that opens large shows its own colours.</p>' +
+    S("hover", "With the mouse over a photo", HOVERS, site.hover || "") + '<p class="soft small" style="margin-top:6px">Only on computers, because phones have no mouse. A photo behind a text stays as it is.</p>' +
     T("desc", "One line about it, for Google", site.desc) + S("lang", "Language of the site", LANGS, site.lang) +
     '<label class="check" style="margin-top:14px"><input type="checkbox" id="d-motion" data-p="@motion"' + (hasMotion(site) ? " checked" : "") + ">Elements appear as you scroll</label><p class=\"soft small\">You can see it in the preview.</p>" +
     S("mode", "Light and dark", [["both", "Both, and it starts light"], ["both-dark", "Both, and it starts dark"], ["light", "Only light"], ["dark", "Only dark"]], site.mode) + '<p class="soft small" style="margin-top:6px">With both, visitors get a sun and moon button at the top.</p>';
@@ -3225,7 +3245,7 @@ function startFrame(){
 let shownMode = "";
 function syncPage(){                                                         // redraws only the sections that are different
   if (!fdoc || !site) return;
-  const root = fdoc.documentElement, page = fdoc.getElementById("page"), C = context(site, {edit:!looking, src:picSource(site), page:nowPage()}), css = themeCss(site) + tintCss(site), tint = tintSvg(site), put = (el, k, v) => { if (el[k] !== v) el[k] = v; };
+  const root = fdoc.documentElement, page = fdoc.getElementById("page"), C = context(site, {edit:!looking, src:picSource(site), page:nowPage()}), css = themeCss(site) + tintCss(site) + hoverCss(site), tint = tintSvg(site), put = (el, k, v) => { if (el[k] !== v) el[k] = v; };
   root.lang = C.lang; if (shownMode !== site.mode) { shownMode = site.mode; root.dataset.theme = startMode(site); }
   if (!root.dataset.theme) root.dataset.theme = startMode(site);
   if (fdoc.tinted !== tint) { fdoc.tinted = tint; fdoc.getElementById("tintBox").innerHTML = tint; }
