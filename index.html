@@ -100,6 +100,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent)}
 
 :is(h2,.card strong){font-weight:400;letter-spacing:-.045em}.head h2{font-size:27px}dialog h2{font-size:31px}.tabs button{font-weight:500;letter-spacing:-.03em}.btn{font-weight:500}.bar,.lower{border-color:var(--line)}.card strong{font-size:23px}.sw .tone{font-weight:500}
 .start-head h2{font-size:clamp(42px,7.4vw,96px);letter-spacing:-.062em;line-height:.95;text-wrap:balance;padding-bottom:.3em;border-bottom:1px solid var(--ink)}.start-top{border-color:transparent}.start-head p{margin-top:20px}
+.start-head mark{margin-right:.08em;padding:.12em .3em;border-radius:3px;background:#000;color:#fff;-webkit-box-decoration-break:clone;box-decoration-break:clone}[data-theme=dark] .start-head mark{background:#fff;color:#000}
 </style>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="3b6162e0-f244-4a9e-94c4-9623dac773ef" data-domains="jeronimov.org,www.jeronimov.org,jeronimovis.github.io" data-exclude-search="true" data-exclude-hash="true"></script>
 </head>
@@ -130,7 +131,7 @@ input[type=range]{width:100%;height:36px;accent-color:var(--accent)}
 <section id="start" aria-label="Choose a template" data-drop="Drop the zip to open your website">
   <div class="in">
     <div class="start-top"><span class="mark" data-own><svg class="s" viewBox="0 0 32 32" aria-hidden="true"><path fill="#6d787c" d="M1.6,22.2 16,29.2 16,31.6 1.6,24.6z"/><path fill="#566064" d="M16,29.2 30.4,22.2 30.4,24.6 16,31.6z"/><path fill="#929da1" d="M1.6,22.2 16,15.2 30.4,22.2 16,29.2z"/><path fill="#8a9599" d="M1.6,15.1 16,22.1 16,24.5 1.6,17.5z"/><path fill="#6d787c" d="M16,22.1 30.4,15.1 30.4,17.5 16,24.5z"/><path fill="#b4bdc0" d="M1.6,15.1 16,8.1 30.4,15.1 16,22.1z"/><path fill="#0d8fa0" d="M1.6,8 16,15 16,17.4 1.6,10.4z"/><path fill="#00606e" d="M16,15 30.4,8 30.4,10.4 16,17.4z"/><path fill="#22c3d6" d="M1.6,8 16,1 30.4,8 16,15z"/></svg>HTMLayer</span><button class="lnk" id="back" hidden></button><button class="lnk" data-do="open">Open zip</button><button class="lnk" data-do="lang" data-own>ES</button><a class="ico" href="reference.html" target="_blank" rel="noopener" aria-label="Help" title="Help"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.4a2.7 2.7 0 1 1 3.9 2.4c-.9.5-1.3 1-1.3 2"/><path d="M12 17h.01"/></svg></a><button class="ico" data-do="theme" aria-label="Light or dark" title="Light or dark"><svg class="i moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/></svg><svg class="i sun" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M19 5l-1.400 1.400M6.400 17.600L5 19"/></svg></button></div>
-    <div class="start-head"><div><h2>Static sites, ready to upload</h2><p>Pick a page to start from. Every word, picture and colour can be changed, and the names and texts in the templates are examples.</p></div></div>
+    <div class="start-head"><div><h2>Static sites, ready to upload</h2><p>Pick a page to start from. <mark>Every word, picture and colour can be changed</mark>, and the names and texts in the templates are examples.</p></div></div>
     <div class="go-on" id="goOn" hidden></div>
     <p class="by-ai">Do you have photos and information, and don’t know where to begin?<button class="lnk under" data-do="ai">Start with an AI</button></p>
     <div class="cats" id="cats"></div>
@@ -270,7 +271,7 @@ SiteCreator.translate("es", {
   "Undo":"Deshacer", "Redo":"Rehacer", "Computer":"Computadora", "Phone":"Celular", "Preview":"Vista previa", "Back to editing":"Volver a editar", "New":"Nuevo", "Open zip":"Abrir zip", "Export zip":"Exportar zip",
   "Light or dark":"Claro u oscuro", "Help":"Ayuda",
   "Sections and design":"Secciones y diseño", "Sections":"Secciones", "Design":"Diseño", "Your page":"Tu página", "Choose a template":"Elegir una plantilla",
-  "Pick a page to start from. Every word, picture and colour can be changed, and the names and texts in the templates are examples.":"Elegí una página para empezar. Podés cambiar cada palabra, cada imagen y los colores; los nombres y los textos de las plantillas son ejemplos.",
+  "Pick a page to start from.":"Elegí una página para empezar.", "Every word, picture and colour can be changed":"Podés cambiar cada palabra, cada imagen y los colores", ", and the names and texts in the templates are examples.":"; los nombres y los textos de las plantillas son ejemplos.",
   "Drop the zip to open your website":"Soltá el zip para abrir tu sitio", "All":"Todas", "Start with nothing on it":"Para empezar de cero", "Back to {name}":"Volver a {name}", "my website":"mi sitio",
   "is still here from {when}.":"quedó guardado acá el {when}.", "Continue":"Seguir",
   "Start a new website? The one you have open is replaced.":"¿Empezar un sitio nuevo? Reemplaza al que tenés abierto.", "Open this website? The one on the page is replaced.":"¿Abrir este sitio? Reemplaza al que tenés abierto.",
@@ -669,7 +670,7 @@ SiteCreator.style({
   css:`.big{line-height:.94;letter-spacing:-.062em;margin-left:-.04em;padding-bottom:.3em;border-bottom:1px solid var(--ink)}.l-behind .big{border:0;padding-bottom:0}h2{line-height:1.02}h3{font-weight:500;letter-spacing:-.025em}.brand{font-weight:600;letter-spacing:-.04em}.kicker{font-weight:500}
 .b-hero .lead{color:var(--ink);font-size:clamp(20px,2vw,26px);line-height:1.36;letter-spacing:-.02em}.btn{font-weight:500}.b-hero.l-side .lead{font-size:clamp(22px,2.900vw,38px);line-height:1.22;letter-spacing:-.03em;text-wrap:pretty}.b-hero.l-side .pic,.b-hero.l-under .pic,.b-duo .pic{border-radius:var(--r)}.b-hero .sh-round,.b-duo .sh-round{border-radius:50%}
 .s.t-plain:not(.b-hero)>.w:not(.rowtop)::before,.s.t-soft:not(.b-hero)>.w:not(.rowtop)::before{content:"";display:block;grid-column:1/-1;height:1px;margin-bottom:clamp(20px,2.6vw,34px);background:var(--ink)}
-.box{background:none;border:0;border-top:1px solid var(--ink);border-radius:0;overflow:visible}.box .in{padding:14px 0 0}.box .pic{margin-top:14px;border-radius:var(--r)}.price{font-weight:400}.quote{border:0;padding-top:0}.said,.one .said{letter-spacing:-.04em}
+.box{background:none;border:0;border-top:1px solid var(--ink);border-radius:0;overflow:visible}.box .in{padding:14px 0 0}.b-boxes.l-over .box{border-radius:var(--r);overflow:hidden}.b-boxes.l-over .in{padding:24px}.box .pic{margin-top:14px;border-radius:var(--r)}.price{font-weight:400}.quote{border:0;padding-top:0}.said,.one .said{letter-spacing:-.04em}
 ` + WIDE_HERO
 });
 
@@ -1239,7 +1240,16 @@ SiteCreator.photos = {
   "hair-green":{w:1280, h:1920, id:12468378, by:"Carlosrubiot", alt:"A woman with a fringe and long green hair"},
   "writer-desk":{w:1920, h:1280, id:6826796, by:"Tima Miroshnichenko", alt:"A typewriter on a wooden desk"},
   "writer":{w:1280, h:1920, id:6980362, by:"KoolShooters", alt:"A man reads by the light of a lamp, at a desk full of plants and papers"},
-  "cv-portrait":{w:1281, h:1920, id:20022702, by:"Jonathan Borba", alt:"A smiling woman in a white jacket"}
+  "cv-portrait":{w:1281, h:1920, id:20022702, by:"Jonathan Borba", alt:"A smiling woman in a white jacket"},
+  "english-call":{w:1280, h:1920, id:6503001, by:"Thirdman", alt:"A teacher with a headset talks to her laptop, with an open book on the desk"},
+  "english-wall":{w:1280, h:1920, id:6503000, by:"Thirdman", alt:"A teacher with a headset explains something, under a wall of framed certificates"},
+  "english-laugh":{w:1920, h:1280, id:6267023, by:"Anthony Shkraba", alt:"A teacher laughs in front of her phone, with a green marker in her hand"},
+  "english-shrug":{w:1920, h:1280, id:6267021, by:"Anthony Shkraba", alt:"A teacher with glasses shrugs with both hands in the air"},
+  "physics-laptop":{w:1280, h:1920, id:6203795, by:"Anna Nekrashevich", alt:"A physicist types on the laptop that she holds in one arm"},
+  "physics-call":{w:1280, h:1920, id:6203787, by:"Anna Nekrashevich", alt:"A physicist waves at the screen of her laptop"},
+  "physics-bump":{w:1920, h:1080, id:39588770, by:"Santhosh Kanthala", alt:"A surface made of small spheres, with a golden bump in the middle"},
+  "physics-wire":{w:1920, h:1080, id:39588764, by:"Santhosh Kanthala", alt:"A golden wire goes through three rings, among many small spheres"},
+  "physics-gases":{w:1920, h:1080, id:39588769, by:"Santhosh Kanthala", alt:"Three clouds of small spheres, blue, white and green, on a dark background"}
 };
 
 SiteCreator.translate("es", {
@@ -1899,6 +1909,177 @@ SiteCreator.translate("es", {
   "Coloured blocks":"Bloques de color"
 });
 
+// The physics teacher
+SiteCreator.translate("es", {
+  "A physicist types on the laptop that she holds in one arm":"Una física escribe en la computadora que sostiene con un brazo",
+  "A physicist waves at the screen of her laptop":"Una física saluda a la pantalla de su computadora",
+  "A surface made of small spheres, with a golden bump in the middle":"Una superficie hecha de esferas chicas, con una loma dorada en el medio",
+  "A golden wire goes through three rings, among many small spheres":"Un cable dorado pasa por tres anillos, entre muchas esferas chicas",
+  "Three clouds of small spheres, blue, white and green, on a dark background":"Tres nubes de esferas chicas, azul, blanca y verde, sobre un fondo oscuro",
+  "Physics teacher":"Docente de física",
+  "FAMAF, National University of Córdoba":"FAMAF, Universidad Nacional de Córdoba",
+  "Physicist and teacher":"Física y docente",
+  "Simulations":"Simulaciones",
+  "I use them in class, and they are open to everybody. They work on a phone.":"Las uso en clase y están abiertas para todo el mundo. Funcionan en el celular.",
+  "The bump":"La loma",
+  "Choose how narrow it is at the start and watch how long it lasts.":"Elegí qué tan angosta empieza y mirá cuánto dura.",
+  "The wire":"El cable",
+  "Move a compass around a current and draw its field, one arrow at a time.":"Mové una brújula alrededor de una corriente y dibujá su campo, flecha por flecha.",
+  "Three gases":"Tres gases",
+  "Open the doors between three boxes, and then try to put everything back.":"Abrí las puertas entre tres cajas y después intentá volver todo a su lugar.",
+  "What happens to the bump":"Qué le pasa a la loma",
+  "The simulations and the AI":"Las simulaciones y la IA",
+  "What colleagues ask me when I show them.":"Lo que me preguntan mis colegas cuando se las muestro.",
+  "Who writes the code?":"¿Quién escribe el código?",
+  "How do you know that they are correct?":"¿Cómo sabés que están bien?",
+  "What changes in class?":"¿Qué cambia en la clase?",
+  "Can I use them?":"¿Las puedo usar?",
+  "Yes, all of them, in any school. If you translate or improve one, send me the link.":"Sí, todas, en cualquier escuela. Si traducís o mejorás alguna, mandame el enlace.",
+  "On Thursdays, from home":"Los jueves, desde casa",
+  "Ask for the link":"Pedir el enlace",
+  "“The first version is usually wrong”":"“La primera versión suele estar mal”",
+  "Article about building classroom simulations with AI, and about how to check them.":"Artículo sobre cómo hacer simulaciones para el aula con IA, y cómo revisarlas.",
+  "“Two hundred students and one compass”":"“Doscientos estudiantes y una brújula”",
+  "Conference paper, with Marina Oviedo. What changed when first-year students could move the experiment themselves.":"Ponencia, con Marina Oviedo. Qué cambió cuando los estudiantes de primer año pudieron mover el experimento.",
+  "“A packet in a disordered chain”":"“Un paquete en una cadena desordenada”",
+  "Article, with Marina Oviedo and Tomás Brandán.":"Artículo, con Marina Oviedo y Tomás Brandán.",
+  "“Waves that stay”":"“Ondas que se quedan”",
+  "Doctoral thesis, FAMAF, National University of Córdoba.":"Tesis doctoral, FAMAF, Universidad Nacional de Córdoba.",
+  "Classes this term":"Clases de este cuatrimestre",
+  "Monday and Wednesday, 8:00":"Lunes y miércoles, 8:00",
+  "General Physics I":"Física General I",
+  "First year. Mechanics, for people who are still waking up.":"Primer año. Mecánica, para gente que todavía se está despertando.",
+  "Tuesday, 14:00":"Martes, 14:00",
+  "Laboratory":"Laboratorio",
+  "Second year, in groups of three. Bring a notebook that can get wet.":"Segundo año, en grupos de tres. Traé un cuaderno que se pueda mojar.",
+  "Thursday, 16:00":"Jueves, 16:00",
+  "Quantum Mechanics":"Mecánica Cuántica",
+  "Fourth year. We begin with the bump on this page and finish, with luck, at the hydrogen atom.":"Cuarto año. Empezamos con la loma de esta página y terminamos, con suerte, en el átomo de hidrógeno.",
+  "Questions about an exercise are welcome, and so are broken simulations. Tell me what you moved and what happened.":"Podés escribirme por un ejercicio o por una simulación rota. Contame qué moviste y qué pasó.",
+  "In my office: Tuesday, 10 to 12\n\nOnline: Thursday, 20 to 21":"En mi oficina: martes, de 10 a 12\n\nEn línea: jueves, de 20 a 21",
+  "I work on waves in disordered materials and teach three courses. Lately I also make small simulations, with the help of an AI, so that my students can move what the blackboard can’t.":"Trabajo con ondas en materiales desordenados y doy tres materias. Hace un tiempo también hago pequeñas simulaciones, con ayuda de una IA, para que mis estudiantes puedan mover lo que en el pizarrón se queda quieto.",
+  "In quantum mechanics, the height of the bump tells you how likely you are to find a particle at each place: very likely under the top, hardly at all far away.\n\nPress play and leave it alone. Nobody pushes the particle and nothing gets in its way, and still the bump becomes lower and wider with every second. The reason is in how it is made. A narrow bump is a sum of many waves, and each of those waves travels at its own speed. The fast ones get ahead, the slow ones fall behind, and the shape that they formed together comes apart.\n\nThe better you know where the particle is at the beginning, the more waves you needed to build the bump, and the sooner you lose it. My research is about materials where this stops happening: with enough disorder, the waves get in each other’s way and the bump stays where it was.":"En mecánica cuántica, la altura de la loma dice qué tan probable es encontrar una partícula en cada lugar: muy probable debajo de la cima, casi nada probable lejos de ahí.\n\nApretá play y dejala sola. Nadie empuja la partícula y nada se le cruza, y aun así la loma se hace más baja y más ancha a cada segundo. La razón está en cómo está hecha. Una loma angosta es la suma de muchas ondas, y cada una viaja a su propia velocidad. Las rápidas se adelantan, las lentas se atrasan, y la forma que hacían entre todas se desarma.\n\nCuanto mejor sabés dónde está la partícula al principio, más ondas hicieron falta para armar la loma, y más rápido la perdés. Yo investigo materiales en los que esto deja de pasar: con suficiente desorden, las ondas se estorban entre ellas y la loma se queda donde estaba.",
+  "The AI does, because I program badly. I describe what a student should be able to move, what should happen when they move it, and which quantities have to stay constant. It usually takes four or five rounds.":"La IA, porque yo programo mal. Le describo qué tiene que poder mover el estudiante, qué debería pasar cuando lo mueve y qué cantidades se tienen que mantener constantes. Suele llevar cuatro o cinco vueltas.",
+  "I spend an afternoon looking for the mistake. I test each one where I already know the answer: one particle, no friction, a very long time. I also check that the energy is conserved. The first version is usually beautiful and wrong. One of them had gravity pointing to the left.":"Paso una tarde buscando el error. Pruebo cada una donde ya sé la respuesta: una sola partícula, sin fricción, durante mucho tiempo. También reviso que se conserve la energía. La primera versión suele ser hermosa y estar mal. Una tenía la gravedad apuntando a la izquierda.",
+  "The question changes. I used to ask *what is the formula?*, and now I can ask *what do you think will happen?* and wait. They bet, they move it, and the ones who lost want to know why.":"Cambia la pregunta. Antes preguntaba *¿cuál es la fórmula?*, y ahora puedo preguntar *¿qué te parece que va a pasar?* y esperar. Apuestan, lo mueven, y los que perdieron quieren saber por qué.",
+  "At eight in the evening I open a video call and stay for an hour. Anybody from my courses can come in, with an exercise, with a simulation that did something strange, or just to listen to what the others ask.\n\nIt began in 2020, when we had no choice, and the students asked me to keep it. A normal week brings six or seven of them. The week before an exam there are sixty, and somebody’s dog.\n\nIf you are too shy to ask in front of two hundred people, this is a good place to start. You can keep the camera off.":"A las ocho de la noche abro una videollamada y me quedo una hora. Puede entrar cualquiera de mis cursos, con un ejercicio, con una simulación que hizo algo raro o para escuchar lo que preguntan los demás.\n\nEmpezó en 2020, cuando no quedaba otra, y los estudiantes me pidieron que siguiera. En una semana normal vienen seis o siete. La semana antes de un parcial hay sesenta, y el perro de alguien.\n\nSi te da vergüenza preguntar delante de doscientas personas, es un buen lugar para empezar. Podés dejar la cámara apagada.",
+  "I was born in Río Cuarto and came to Córdoba at eighteen to study physics at FAMAF, the faculty of mathematics, astronomy, physics and computing of the National University of Córdoba. I graduated in 2008 and stayed for the doctorate, which I finished in 2013 with a thesis about waves that get trapped in disordered materials. It received the faculty’s prize for the best thesis of that year, and my mother still has the newspaper.\n\nAfter that I spent two years as a researcher in Trieste, where I learned to work with people who disagreed with me in four languages. I came back in 2016 with a research position and a course of two hundred first-year students. I have published eleven papers since then, supervised two doctoral theses and written the notes that the first course uses today. In 2024 the students chose me as teacher of the year, and I bring that up more often than I should.":"Nací en Río Cuarto y vine a Córdoba a los dieciocho a estudiar física en la FAMAF, la Facultad de Matemática, Astronomía, Física y Computación de la Universidad Nacional de Córdoba. Me recibí en 2008 y me quedé a hacer el doctorado, que terminé en 2013 con una tesis sobre ondas que quedan atrapadas en materiales desordenados. Recibió el premio de la facultad a la mejor tesis de ese año, y mi mamá todavía guarda el diario.\n\nDespués pasé dos años como investigadora en Trieste, donde aprendí a trabajar con gente que me discutía en cuatro idiomas. Volví en 2016 con un cargo de investigación y un curso de doscientos estudiantes de primer año. Desde entonces publiqué once artículos, dirigí dos tesis doctorales y escribí los apuntes que hoy usa el primer curso. En 2024 los estudiantes me eligieron docente del año, y lo menciono más seguido de lo que debería."
+});
+
+// The two templates for English teachers
+SiteCreator.translate("es", {
+  "A teacher with a headset talks to her laptop, with an open book on the desk":"Una profesora con auriculares le habla a su computadora, con un libro abierto en el escritorio",
+  "A teacher with a headset explains something, under a wall of framed certificates":"Una profesora con auriculares explica algo, debajo de una pared con diplomas enmarcados",
+  "A teacher laughs in front of her phone, with a green marker in her hand":"Una profesora se ríe frente a su celular, con un resaltador verde en la mano",
+  "A teacher with glasses shrugs with both hands in the air":"Una profesora con anteojos levanta las dos manos, como diciendo que no sabe",
+  "English teacher":"Profe de inglés",
+  "Two English teachers":"Dos profes de inglés",
+  "You talk.":"Vos hablás.",
+  "I listen, and then we fix it.":"Yo escucho, y después lo arreglamos.",
+  "Online English classes for adults, one to one. Some people come to talk, some have an exam in June, and quite a few do both.":"Clases de inglés en línea para adultos, individuales. Hay quien viene a charlar, hay quien rinde un examen en junio, y varios hacen las dos cosas.",
+  "See the prices":"Ver los precios",
+  "You know more English than you use.":"Sabés más inglés del que usás.",
+  "An hour a week of talking brings it out.":"Con una hora de charla por semana, sale.",
+  "Most of my students studied English for years. They read well, they follow a series without subtitles, and then somebody asks them a question and the words hide.\n\nSo we talk from the first minute. I write down what you say while you say it, and before we finish we look at the five or six things worth changing. The rest can wait for another day.":"La mayoría de mis estudiantes estudió inglés durante años. Leen bien, siguen una serie sin subtítulos, y cuando alguien les hace una pregunta las palabras se esconden.\n\nPor eso hablamos desde el primer minuto. Mientras hablás, voy anotando lo que decís, y antes de terminar miramos las cinco o seis cosas que vale la pena cambiar. El resto queda para otro día.",
+  "Two kinds of class":"Dos tipos de clase",
+  "You can change from one to the other whenever you like. Many people start with conversation and get brave.":"Podés pasar de uno al otro cuando quieras. Muchos empiezan con conversación y después se animan.",
+  "Conversation":"Conversación",
+  "We choose a topic, or we don’t and one turns up anyway. You talk for most of the hour, and I interrupt less than you expect.":"Elegimos un tema, o aparece uno solo. Hablás casi toda la hora, y yo interrumpo menos de lo que te imaginás.",
+  "Exams":"Exámenes",
+  "B2, C1 or the one your university asks for. Writing, listening and full tests against the clock, with a plan that fits your date.":"B2, C1 o el que te pida la universidad. Escritura, escucha y pruebas completas con reloj, con un plan armado según tu fecha.",
+  "One hour with me":"Una hora conmigo",
+  "Minutes 1 to 10":"Minutos 1 a 10",
+  "You tell me about your week, in as much detail as you can stand. I start taking notes.":"Me contás tu semana, con todo el detalle que aguantes. Empiezo a tomar nota.",
+  "Minutes 10 to 45":"Minutos 10 a 45",
+  "A video, an article or a photo, and a long conversation about it. With an exam ahead, one part of the test.":"Un video, un artículo o una foto, y una charla larga sobre eso. Si se viene un examen, una de sus partes.",
+  "Minutes 45 to 60":"Minutos 45 a 60",
+  "We go through my notes together and you say it again, better this time.":"Repasamos juntos mis notas y lo decís de nuevo, esta vez mejor.",
+  "The next day":"Al día siguiente",
+  "You get the notes by email, with a short exercise made from your own mistakes.":"Te llegan las notas por mail, con un ejercicio corto hecho con tus propios errores.",
+  "Mistakes":"Errores",
+  "What I correct most":"Lo que más corrijo",
+  "I keep count in every class. This is last year, with forty students and rather a lot of coffee.":"Llevo la cuenta en todas las clases. Esto es el año pasado, con cuarenta estudiantes y bastante café.",
+  "34%":"34 %",
+  "23%":"23 %",
+  "18%":"18 %",
+  "11%":"11 %",
+  "Verb tenses. The present perfect is most of it.":"Tiempos verbales. Casi todo es el *present perfect*.",
+  "Calques and false friends, or Spanish wearing an English coat.":"Calcos y falsos amigos: castellano con sobretodo inglés.",
+  "Prepositions. *Depend of* is the champion, for the sixth year.":"Preposiciones. *Depend of* sale campeón por sexto año.",
+  "Articles, nearly always one *the* too many.":"Artículos. Casi siempre sobra un *the*.",
+  "Four I hear every week":"Cuatro que escucho todas las semanas",
+  "If you have said one of these, you are in very good company. The answers are what I write in the notes.":"Si dijiste alguna de estas, estás en muy buena compañía. Las respuestas son lo que escribo en las notas.",
+  "I **have lived** here since 2019. It started then and it’s still going on, so English wants the present perfect.":"I **have lived** here since 2019. Empezó en ese momento y sigue hasta hoy, así que el inglés pide *present perfect*.",
+  "I **am** 34. This one is a calque: *tengo 34 años*, word by word.":"I **am** 34. Este es un calco: *tengo 34 años*, palabra por palabra.",
+  "It depends **on** the day. There is no good reason. Learn the two words together, like a surname.":"It depends **on** the day. No hay una buena razón. Aprendé las dos palabras juntas, como un apellido.",
+  "If you mean *actualmente*, say **at the moment**. *Actually* means “in fact”, and it has fooled everybody at least once.":"Si querés decir *actualmente*, es **at the moment**. *Actually* significa “en realidad”, y nos engañó a todos alguna vez.",
+  "Hello, I’m Clara":"Hola, soy Clara",
+  "I have taught English since 2014, and online since 2020. Before that I was an examiner for three years, so I know what they write on the sheet while you talk.\n\nThis year I have a dentist, two engineers, a nurse who needs a C1 to work in Utrecht and a grandfather who wants to follow his grandchildren in Dublin.\n\nThe certificates on the wall are framed because my mother insisted.":"Enseño inglés desde 2014, y en línea desde 2020. Antes fui examinadora durante tres años, así que sé qué anotan en la planilla mientras hablás.\n\nEste año tengo una dentista, dos ingenieros, un enfermero que necesita un C1 para trabajar en Utrecht y un abuelo que quiere entender a sus nietos de Dublín.\n\nLos diplomas de la pared están enmarcados porque insistió mi mamá.",
+  "If you have an exam":"Si tenés un examen",
+  "Four months is comfortable. Two is possible, with more homework and less television.":"Con cuatro meses vamos cómodos. En dos se puede, con más tarea y menos televisión.",
+  "A full practice test":"Una prueba completa",
+  "You do it at home, in one go. Then we look at where the points went.":"La hacés en tu casa, de una sentada. Después miramos dónde quedaron los puntos.",
+  "Month 2":"Mes 2",
+  "Writing and speaking":"Escribir y hablar",
+  "A text every week, which comes back with notes in the margin, and a speaking test in every second class.":"Un texto por semana, que vuelve con notas en el margen, y un oral de práctica clase por medio.",
+  "Month 3":"Mes 3",
+  "Reading and listening":"Leer y escuchar",
+  "Timed exercises. You learn to leave a question alone and come back to it later.":"Ejercicios con tiempo. Aprendés a dejar una pregunta y volver más tarde.",
+  "Two more tests":"Dos pruebas más",
+  "With the same clock and the same rules as the exam. The last class is short, and we mostly talk about something else.":"Con el mismo reloj y las mismas reglas que el examen. La última clase es corta, y hablamos sobre todo de otra cosa.",
+  "Tell me your date":"Contame tu fecha",
+  "I ordered dinner for nine people in London and nobody answered me in Spanish.":"Pedí la cena para nueve personas en Londres y nadie me contestó en castellano.",
+  "Conversation, since 2023":"Conversación, desde 2023",
+  "I passed. In the speaking test they asked me about my week, and I had been practising that for a year.":"Aprobé. En el oral me preguntaron por mi semana, y hacía un año que practicaba eso.",
+  "Exam in June":"Examen en junio",
+  "All the classes include the notes and the exercise of the next day.":"Todas las clases incluyen las notas y el ejercicio del día siguiente.",
+  "First class":"Primera clase",
+  "30 minutes, to meet and see where you are.":"30 minutos, para conocernos y ver en qué punto estás.",
+  "Free":"Gratis",
+  "60 minutes, conversation or exam.":"60 minutos, de conversación o de examen.",
+  "To use within six weeks.":"Para usar en seis semanas.",
+  "Exam plan":"Plan de examen",
+  "Two classes a week and one corrected text, per month.":"Por mes, con dos clases y un texto corregido por semana.",
+  "$190":"$100.000",
+  "Book your first class":"Reservá tu primera clase",
+  "Tell me when you are free and what you need English for. If there is an exam, tell me the date.":"Contame cuándo podés y para qué necesitás inglés. Si hay un examen, decime la fecha.",
+  "Monday to Friday, 8 to 20":"Lunes a viernes, de 8 a 20",
+  "Online English classes":"Clases de inglés en línea",
+  "Two teachers in every class":"Dos profes en cada clase",
+  "Nora explains and June listens. Then they swap. Online English for groups of six.":"Nora explica y June escucha. Después cambian. Inglés en línea, en grupos de seis.",
+  "See the groups":"Ver los grupos",
+  "Groups":"Grupos",
+  "Four groups":"Cuatro grupos",
+  "Six people in each one, once a week.":"Seis personas en cada uno, una vez por semana.",
+  "First words":"Primeras palabras",
+  "For people who start from zero, or from a song they like.":"Para quienes empiezan de cero, o de una canción que les gusta.",
+  "Talking":"Charla",
+  "A topic, a photo, an argument about pineapple on pizza.":"Un tema, una foto, una discusión sobre la pizza con ananá.",
+  "For work":"Para el trabajo",
+  "Emails, calls and that meeting on Thursdays.":"Mails, llamadas y esa reunión de los jueves.",
+  "From March to June, with a practice test every month.":"De marzo a junio, con una prueba de práctica por mes.",
+  "She explains. She has a drawing for every verb tense, and one for *although*. The framed certificate behind her is for patience.":"Explica. Tiene un dibujo para cada tiempo verbal, y uno para *although*. El diploma que se ve atrás es por la paciencia.",
+  "She listens. While you talk, she writes down what you said and what you wanted to say, and sends you both before dinner.":"Escucha. Mientras hablás, anota lo que dijiste y lo que querías decir, y te manda las dos cosas antes de la cena.",
+  "Why two teachers?":"¿Por qué dos profes?",
+  "Because with one, somebody always waits. With two, you talk for almost half of the class.":"Porque con una sola siempre hay alguien esperando. Con dos, hablás casi la mitad de la clase.",
+  "Can I choose the teacher?":"¿Puedo elegir a la profe?",
+  "You get both. It has never been a problem.":"Te tocan las dos. Hasta ahora nadie se quejó.",
+  "What if I miss a class?":"¿Y si falto a una clase?",
+  "June sends you her notes, and you can join another group that week.":"June te manda sus notas, y esa semana podés sumarte a otro grupo.",
+  "Per month.":"Por mes.",
+  "One class a week":"Una clase por semana",
+  "75 minutes, with both teachers.":"75 minutos, con las dos profes.",
+  "Two classes a week":"Dos clases por semana",
+  "In the same group or in two different ones.":"En el mismo grupo o en dos distintos.",
+  "Your own group":"Tu propio grupo",
+  "Bring five friends and choose the time.":"Traé a cinco amigos y elegí el horario.",
+  "$340":"$180.000",
+  "The first one is free. Tell us which group you like.":"La primera es gratis. Contanos qué grupo te gusta.",
+  "hello@nextdoor.example":"hola@nextdoor.example",
+  "Monday to Thursday, 9 to 21":"Lunes a jueves, de 9 a 21",
+  "Nora Blake and June Keller":"Nora Blake y June Keller"
+});
+
 SiteCreator.category("professional", "Professional");
 SiteCreator.category("academic", "Academic");
 SiteCreator.category("school", "School or institute");
@@ -1972,6 +2153,22 @@ SiteCreator.template({
 });
 
 SiteCreator.template({
+  id:"physicist", name:"Physics teacher", category:"academic",
+  site:{name:"Lucía Ferrero", style:"classic", accent:"#233f73", sections:[
+    ["header", {}, "plain"],
+    ["hero", {"kicker": "FAMAF, National University of Córdoba", "title": "Lucía Ferrero", "title2": "Physicist and teacher", "text": "I work on waves in disordered materials and teach three courses. Lately I also make small simulations, with the help of an AI, so that my students can move what the blackboard can’t.", "btn": "Write to me", "btnLink": "#contact", "btn2": "Publications", "btn2Link": "#prices", "layout": "side", "shape": "tall", "pic": {"art": "smile", "photo": "physics-laptop", "at": 92}}, "plain"],
+    ["boxes", {"title": "Simulations", "text": "I use them in class, and they are open to everybody. They work on a phone.", "items": [{"title": "The bump", "text": "Choose how narrow it is at the start and watch how long it lasts.", "pic": {"art": "grid", "photo": "physics-bump"}}, {"title": "The wire", "text": "Move a compass around a current and draw its field, one arrow at a time.", "pic": {"art": "arcs", "photo": "physics-wire"}}, {"title": "Three gases", "text": "Open the doors between three boxes, and then try to put everything back.", "pic": {"art": "shapes", "photo": "physics-gases", "at": 30}}]}, "soft", "Simulations"],
+    ["text", {"title": "What happens to the bump", "text": "In quantum mechanics, the height of the bump tells you how likely you are to find a particle at each place: very likely under the top, hardly at all far away.\n\nPress play and leave it alone. Nobody pushes the particle and nothing gets in its way, and still the bump becomes lower and wider with every second. The reason is in how it is made. A narrow bump is a sum of many waves, and each of those waves travels at its own speed. The fast ones get ahead, the slow ones fall behind, and the shape that they formed together comes apart.\n\nThe better you know where the particle is at the beginning, the more waves you needed to build the bump, and the sooner you lose it. My research is about materials where this stops happening: with enough disorder, the waves get in each other’s way and the bump stays where it was.", "layout": "split"}, "plain"],
+    ["questions", {"title": "The simulations and the AI", "text": "What colleagues ask me when I show them.", "items": [{"title": "Who writes the code?", "text": "The AI does, because I program badly. I describe what a student should be able to move, what should happen when they move it, and which quantities have to stay constant. It usually takes four or five rounds."}, {"title": "How do you know that they are correct?", "text": "I spend an afternoon looking for the mistake. I test each one where I already know the answer: one particle, no friction, a very long time. I also check that the energy is conserved. The first version is usually beautiful and wrong. One of them had gravity pointing to the left."}, {"title": "What changes in class?", "text": "The question changes. I used to ask *what is the formula?*, and now I can ask *what do you think will happen?* and wait. They bet, they move it, and the ones who lost want to know why."}, {"title": "Can I use them?", "text": "Yes, all of them, in any school. If you translate or improve one, send me the link."}]}, "soft"],
+    ["duo", {"pic": {"art": "talk", "photo": "physics-call", "at": 88}, "title": "On Thursdays, from home", "text": "At eight in the evening I open a video call and stay for an hour. Anybody from my courses can come in, with an exercise, with a simulation that did something strange, or just to listen to what the others ask.\n\nIt began in 2020, when we had no choice, and the students asked me to keep it. A normal week brings six or seven of them. The week before an exam there are sixty, and somebody’s dog.\n\nIf you are too shy to ask in front of two hundred people, this is a good place to start. You can keep the camera off.", "btn": "Ask for the link", "btnLink": "#contact", "layout": "right", "shape": "tall"}, "plain"],
+    ["text", {"title": "About me", "text": "I was born in Río Cuarto and came to Córdoba at eighteen to study physics at FAMAF, the faculty of mathematics, astronomy, physics and computing of the National University of Córdoba. I graduated in 2008 and stayed for the doctorate, which I finished in 2013 with a thesis about waves that get trapped in disordered materials. It received the faculty’s prize for the best thesis of that year, and my mother still has the newspaper.\n\nAfter that I spent two years as a researcher in Trieste, where I learned to work with people who disagreed with me in four languages. I came back in 2016 with a research position and a course of two hundred first-year students. I have published eleven papers since then, supervised two doctoral theses and written the notes that the first course uses today. In 2024 the students chose me as teacher of the year, and I bring that up more often than I should.", "layout": "split"}, "soft", "About me"],
+    ["prices", {"title": "Publications", "text": "", "items": [{"title": "“The first version is usually wrong”", "text": "Article about building classroom simulations with AI, and about how to check them.", "price": "2025"}, {"title": "“Two hundred students and one compass”", "text": "Conference paper, with Marina Oviedo. What changed when first-year students could move the experiment themselves.", "price": "2023"}, {"title": "“A packet in a disordered chain”", "text": "Article, with Marina Oviedo and Tomás Brandán.", "price": "2019"}, {"title": "“Waves that stay”", "text": "Doctoral thesis, FAMAF, National University of Córdoba.", "price": "2013"}]}, "plain", "Publications"],
+    ["dates", {"title": "Classes this term", "text": "", "items": [{"when": "Monday and Wednesday, 8:00", "title": "General Physics I", "text": "First year. Mechanics, for people who are still waking up."}, {"when": "Tuesday, 14:00", "title": "Laboratory", "text": "Second year, in groups of three. Bring a notebook that can get wet."}, {"when": "Thursday, 16:00", "title": "Quantum Mechanics", "text": "Fourth year. We begin with the bump on this page and finish, with luck, at the hydrogen atom."}]}, "plain", "Classes"],
+    ["contact", {"title": "Write to me", "text": "Questions about an exercise are welcome, and so are broken simulations. Tell me what you moved and what happened.", "email": "lucia.ferrero@famaf.example", "place": "FAMAF, Ciudad Universitaria, Córdoba", "hours": "In my office: Tuesday, 10 to 12\n\nOnline: Thursday, 20 to 21"}, "deep", "Contact"],
+    ["footer", {"text": "FAMAF, National University of Córdoba", "items": [{"title": "Google Scholar", "link": ""}, {"title": "ORCID", "link": ""}]}, "deep"]]}
+});
+
+SiteCreator.template({
   id:"research", name:"Research group", category:"academic",
   site:{name:"Water Lab", style:"grid", accent:"#0b5d8a", sections:[
     ["header", {"btn": "Work with us", "btnLink": "#contact"}, "plain"],
@@ -2009,6 +2206,38 @@ SiteCreator.template({
     ["quotes", {"title": "", "items": [{"text": "I understood a whole phone call. I had to sit down.", "name": "Graciela", "role": "Adults, second year"}, {"text": "My daughter sings in English in the shower now. Please send help.", "name": "Nicolás", "role": "Father of Emma, 8"}]}, "plain"],
     ["contact", {"title": "Come and try a class", "text": "The first one is free. Tell us your level and when you can come.", "email": "hello@example.com", "whatsapp": "+1 555 010 4455", "place": "Battery Park, New York", "hours": "Monday to Friday, 14 to 21", "map": true}, "accent", "Contact"],
     ["footer", {"text": "English for all ages", "items": [{"title": "Instagram", "link": ""}, {"title": "Facebook", "link": ""}]}, "deep"]]}
+});
+
+SiteCreator.template({
+  id:"english-teacher", name:"English teacher", category:"school",
+  site:{name:"Clara Hale", style:"grid", accent:"#1d4f91", sections:[
+    ["header", {"btn": "Book a class", "btnLink": "#contact"}, "plain"],
+    ["hero", {"title": "You talk.", "title2": "I listen, and then we fix it.", "text": "Online English classes for adults, one to one. Some people come to talk, some have an exam in June, and quite a few do both.", "btn": "Book a class", "btnLink": "#contact", "btn2": "See the prices", "btn2Link": "#prices", "layout": "half", "pic": {"art": "talk", "photo": "english-call", "at": 12}}, "plain"],
+    ["text", {"title": "You know more English than you use.", "title2": "An hour a week of talking brings it out.", "text": "Most of my students studied English for years. They read well, they follow a series without subtitles, and then somebody asks them a question and the words hide.\n\nSo we talk from the first minute. I write down what you say while you say it, and before we finish we look at the five or six things worth changing. The rest can wait for another day.", "layout": "statement"}, "plain"],
+    ["boxes", {"title": "Two kinds of class", "text": "You can change from one to the other whenever you like. Many people start with conversation and get brave.", "layout": "over", "items": [{"title": "Conversation", "text": "We choose a topic, or we don’t and one turns up anyway. You talk for most of the hour, and I interrupt less than you expect.", "pic": {"art": "vase", "photo": "cafe-room", "at": 55}}, {"title": "Exams", "text": "B2, C1 or the one your university asks for. Writing, listening and full tests against the clock, with a plan that fits your date.", "pic": {"art": "grid", "photo": "me-notebook", "at": 70}}]}, "plain", "Classes"],
+    ["boxes", {"title": "One hour with me", "text": "", "layout": "open", "items": [{"title": "Minutes 1 to 10", "text": "You tell me about your week, in as much detail as you can stand. I start taking notes."}, {"title": "Minutes 10 to 45", "text": "A video, an article or a photo, and a long conversation about it. With an exam ahead, one part of the test."}, {"title": "Minutes 45 to 60", "text": "We go through my notes together and you say it again, better this time."}, {"title": "The next day", "text": "You get the notes by email, with a short exercise made from your own mistakes."}]}, "soft"],
+    ["figures", {"title": "What I correct most", "text": "I keep count in every class. This is last year, with forty students and rather a lot of coffee.", "layout": "blocks", "items": [{"number": "34%", "text": "Verb tenses. The present perfect is most of it."}, {"number": "23%", "text": "Calques and false friends, or Spanish wearing an English coat."}, {"number": "18%", "text": "Prepositions. *Depend of* is the champion, for the sixth year."}, {"number": "11%", "text": "Articles, nearly always one *the* too many."}]}, "plain", "Mistakes"],
+    ["questions", {"title": "Four I hear every week", "text": "If you have said one of these, you are in very good company. The answers are what I write in the notes.", "layout": "chat", "items": [{"title": "I live here since 2019.", "text": "I **have lived** here since 2019. It started then and it’s still going on, so English wants the present perfect."}, {"title": "I have 34 years.", "text": "I **am** 34. This one is a calque: *tengo 34 años*, word by word."}, {"title": "It depends of the day.", "text": "It depends **on** the day. There is no good reason. Learn the two words together, like a surname."}, {"title": "Actually, I work from home.", "text": "If you mean *actualmente*, say **at the moment**. *Actually* means “in fact”, and it has fooled everybody at least once."}]}, "plain"],
+    ["duo", {"pic": {"art": "smile", "photo": "english-wall", "at": 92}, "title": "Hello, I’m Clara", "text": "I have taught English since 2014, and online since 2020. Before that I was an examiner for three years, so I know what they write on the sheet while you talk.\n\nThis year I have a dentist, two engineers, a nurse who needs a C1 to work in Utrecht and a grandfather who wants to follow his grandchildren in Dublin.\n\nThe certificates on the wall are framed because my mother insisted.", "layout": "right", "shape": "tall"}, "soft", "Clara"],
+    ["dates", {"title": "If you have an exam", "text": "Four months is comfortable. Two is possible, with more homework and less television.", "items": [{"when": "Month 1", "title": "A full practice test", "text": "You do it at home, in one go. Then we look at where the points went."}, {"when": "Month 2", "title": "Writing and speaking", "text": "A text every week, which comes back with notes in the margin, and a speaking test in every second class."}, {"when": "Month 3", "title": "Reading and listening", "text": "Timed exercises. You learn to leave a question alone and come back to it later."}, {"when": "Month 4", "title": "Two more tests", "text": "With the same clock and the same rules as the exam. The last class is short, and we mostly talk about something else."}], "btn": "Tell me your date", "btnLink": "#contact"}, "plain", "Exams"],
+    ["quotes", {"title": "", "items": [{"text": "I ordered dinner for nine people in London and nobody answered me in Spanish.", "name": "Marcos", "role": "Conversation, since 2023"}, {"text": "I passed. In the speaking test they asked me about my week, and I had been practising that for a year.", "name": "Julia", "role": "Exam in June"}]}, "plain"],
+    ["prices", {"title": "Prices", "text": "All the classes include the notes and the exercise of the next day.", "layout": "two", "items": [{"title": "First class", "text": "30 minutes, to meet and see where you are.", "price": "Free"}, {"title": "One class", "text": "60 minutes, conversation or exam.", "price": "$25"}, {"title": "Four classes", "text": "To use within six weeks.", "price": "$90"}, {"title": "Exam plan", "text": "Two classes a week and one corrected text, per month.", "price": "$190"}]}, "soft", "Prices"],
+    ["contact", {"title": "Book your first class", "text": "Tell me when you are free and what you need English for. If there is an exam, tell me the date.", "whatsapp": "+1 555 010 7734", "email": "clara@example.com", "hours": "Monday to Friday, 8 to 20"}, "accent", "Contact"],
+    ["footer", {"text": "Online English classes", "items": [{"title": "Instagram", "link": ""}]}, "deep"]]}
+});
+
+SiteCreator.template({
+  id:"two-teachers", name:"Two English teachers", category:"school",
+  site:{name:"Next Door English", style:"pastel", accent:"#3b82f6", sections:[
+    ["header", {"btn": "Try a class", "btnLink": "#contact"}, "plain"],
+    ["hero", {"title": "Two teachers in every class", "text": "Nora explains and June listens. Then they swap. Online English for groups of six.", "btn": "Try a class", "btnLink": "#contact", "btn2": "See the groups", "btn2Link": "#boxes", "layout": "collage", "pic": {"art": "talk", "photo": "english-laugh", "at": 45}, "pic2": {"art": "talk", "photo": "english-call", "at": 18}}, "plain"],
+    ["boxes", {"title": "Four groups", "text": "Six people in each one, once a week.", "items": [{"title": "First words", "text": "For people who start from zero, or from a song they like."}, {"title": "Talking", "text": "A topic, a photo, an argument about pineapple on pizza."}, {"title": "For work", "text": "Emails, calls and that meeting on Thursdays."}, {"title": "Exams", "text": "From March to June, with a practice test every month."}]}, "plain", "Groups"],
+    ["duo", {"pic": {"art": "smile", "photo": "english-wall", "at": 100}, "title": "Nora", "text": "She explains. She has a drawing for every verb tense, and one for *although*. The framed certificate behind her is for patience.", "layout": "left", "shape": "square"}, "plain", "Teachers"],
+    ["duo", {"pic": {"art": "smile", "photo": "english-shrug", "at": 42}, "title": "June", "text": "She listens. While you talk, she writes down what you said and what you wanted to say, and sends you both before dinner.", "layout": "right", "shape": "square"}, "plain"],
+    ["questions", {"title": "What everybody asks", "text": "", "layout": "chat", "items": [{"title": "Why two teachers?", "text": "Because with one, somebody always waits. With two, you talk for almost half of the class."}, {"title": "Can I choose the teacher?", "text": "You get both. It has never been a problem."}, {"title": "What if I miss a class?", "text": "June sends you her notes, and you can join another group that week."}]}, "soft", "Questions"],
+    ["prices", {"title": "Prices", "text": "Per month.", "items": [{"title": "One class a week", "text": "75 minutes, with both teachers.", "price": "$70"}, {"title": "Two classes a week", "text": "In the same group or in two different ones.", "price": "$120"}, {"title": "Your own group", "text": "Bring five friends and choose the time.", "price": "$340"}]}, "plain", "Prices"],
+    ["contact", {"title": "Come and try a class", "text": "The first one is free. Tell us which group you like.", "whatsapp": "+1 555 010 3390", "email": "hello@nextdoor.example", "hours": "Monday to Thursday, 9 to 21"}, "accent", "Contact"],
+    ["footer", {"text": "Nora Blake and June Keller", "items": [{"title": "Instagram", "link": ""}]}, "plain"]]}
 });
 
 SiteCreator.template({

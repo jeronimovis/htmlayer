@@ -20,7 +20,7 @@ Pick a template, change it on the page, and download your website in a zip.</p>
 
 HTMLayer is a web page that makes web pages. It is for people who have something to show and have never written code: a teacher, a lawyer, a café, a designer. The interface is in English and Spanish.
 
-- **Eighteen templates:** law office, psychologist, architects, university lecturer, research group, conference, language institute, private teacher, music school, designer, photographer, ceramist, café, cabins to rent, hairdresser, personal page, writer and CV. You can also start from a blank one.
+- **Twenty-one templates:** law office, psychologist, architects, university lecturer, physics teacher, research group, conference, language institute, private teacher, English teacher, two English teachers, music school, designer, photographer, ceramist, café, cabins to rent, hairdresser, personal page, writer and CV. You can also start from a blank one.
 - **Edit on the page:** click on any text to change it. Drag sections, boxes and pictures to put them in order.
 - **Sixteen kinds of section:** menu, hero, text, picture and text, boxes, picture, gallery, carousel, video, quotes, questions, price list, figures, dates, contact with a map, and footer. Sites with several pages have three more. Many come in several shapes: the top of the page alone has ten.
 - **One page or many:** a site starts as a single page. You can add pages (about, contact, services, a catalogue), put them in submenus, and make one page for each service, course or home with a short form. They all share the menu, the footer and the design.
@@ -80,7 +80,7 @@ The photos of the templates come from [Pexels](https://www.pexels.com) and follo
 
 HTMLayer es una página web que hace páginas web. Está pensada para quienes tienen algo que mostrar y nunca escribieron código: un docente, una abogada, un café, una diseñadora.
 
-- **Dieciocho plantillas:** estudio jurídico, psicólogo, arquitectos, docente universitaria, grupo de investigación, congreso, instituto de idiomas, profe particular, escuela de música, diseñadora, fotógrafo, ceramista, café, cabañas en alquiler, peluquería, página personal, escritor y currículum. También podés empezar con una en blanco.
+- **Veintiuna plantillas:** estudio jurídico, psicólogo, arquitectos, docente universitaria, docente de física, grupo de investigación, congreso, instituto de idiomas, profe particular, profe de inglés, dos profes de inglés, escuela de música, diseñadora, fotógrafo, ceramista, café, cabañas en alquiler, peluquería, página personal, escritor y currículum. También podés empezar con una en blanco.
 - **Dieciséis tipos de sección:** menú, portada, texto, imagen y texto, cuadros, imagen, galería, carrusel, video, testimonios, preguntas, precios, números, fechas, contacto con mapa y pie de página. Los sitios con varias páginas tienen tres más. Muchas vienen en varias formas: la portada sola tiene diez.
 - **Se edita en la página:** hacé clic en cualquier texto para cambiarlo. Arrastrá las secciones, los cuadros y las imágenes para ordenarlos.
 - **Una página o muchas:** un sitio empieza con una sola página. Podés agregar otras (sobre mí, contacto, servicios, un catálogo), ponerlas en submenús, y hacer una página para cada servicio, curso o casa con un formulario corto. Todas comparten el menú, el pie y el diseño.
