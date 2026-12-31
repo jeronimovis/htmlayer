@@ -95,6 +95,7 @@ HTMLayer es una página web que hace páginas web. Está pensada para quienes ti
 2. Elegí una plantilla y cambiá los textos y las imágenes.
 3. Hacé clic en **Exportar zip**.
 4. Subí lo que está adentro de la carpeta `site` a Neocities, GitHub Pages o cualquier otro servicio. La [guía](https://jeronimovis.github.io/htmlayer/reference.html) trae un tutorial de Neocities.
+   
 
 Guardá el zip. Podés abrirlo en HTMLayer cuando quieras seguir editando.
 
